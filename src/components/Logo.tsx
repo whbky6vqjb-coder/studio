@@ -19,39 +19,42 @@ export function Logo({ className, size = 32 }: LogoProps) {
         xmlns="http://www.w3.org/2000/svg"
         className="text-current"
       >
-        {/* Outer Lens Frame */}
-        <circle 
-          cx="20" 
-          cy="20" 
-          r="18" 
+        {/* Hexagonal Outer Frame - Represents structure and engineering */}
+        <path 
+          d="M20 2L36 11V29L20 38L4 29V11L20 2Z" 
           stroke="currentColor" 
-          strokeWidth="3" 
+          strokeWidth="2.5" 
+          strokeLinejoin="round" 
         />
-        {/* Inner Lens Reflection */}
+        
+        {/* Stylized Code Lines - Representing the codebase */}
+        <path d="M12 14H22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.4" />
+        <path d="M12 20H28" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M12 26H18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.4" />
+        
+        {/* The "Lens" / Scanning Element */}
         <circle 
-          cx="28" 
-          cy="12" 
-          r="4" 
+          cx="26" 
+          cy="24" 
+          r="7" 
+          fill="white" 
+          stroke="currentColor" 
+          strokeWidth="2" 
+        />
+        <circle 
+          cx="26" 
+          cy="24" 
+          r="3" 
           fill="currentColor" 
-          fillOpacity="0.15" 
         />
-        {/* Code Brackets */}
+        
+        {/* Scanning Glint */}
         <path 
-          d="M15 14L10 20L15 26" 
-          stroke="currentColor" 
-          strokeWidth="3" 
+          d="M23 21L29 27" 
+          stroke="white" 
+          strokeWidth="1.5" 
           strokeLinecap="round" 
-          strokeLinejoin="round" 
         />
-        <path 
-          d="M25 14L30 20L25 26" 
-          stroke="currentColor" 
-          strokeWidth="3" 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-        />
-        {/* Focus Crosshair center point */}
-        <rect x="19" y="19" width="2" height="2" fill="currentColor" rx="1" />
       </svg>
     </div>
   );
