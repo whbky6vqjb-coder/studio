@@ -1,11 +1,12 @@
 
-"use client"
+'use client';
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Code2, LayoutDashboard, History, CreditCard, LogOut, Settings } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { useAuth } from "@/firebase"
+import { signOut } from "firebase/auth"
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -16,8 +17,15 @@ const navItems = [
 
 export function Navigation() {
   const pathname = usePathname()
+  const auth = useAuth()
+  const router = useRouter()
 
-  if (pathname === "/") return null
+  if (pathname === "/" || pathname === "/login") return null
+
+  const handleLogout = async () => {
+    await signOut(auth)
+    router.push('/')
+  }
 
   return (
     <nav className="fixed left-0 top-0 h-full w-64 border-r bg-card p-4 hidden md:flex flex-col">
@@ -38,7 +46,7 @@ export function Navigation() {
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-200 group cursor-pointer",
                   isActive 
-                    ? "bg-primary text-primary-foreground" 
+                    ? "bg-primary text-primary-foreground shadow-md" 
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
@@ -52,17 +60,21 @@ export function Navigation() {
 
       <div className="pt-4 border-t space-y-1">
         <Link href="/settings">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all group cursor-pointer">
+          <div className={cn(
+            "flex items-center gap-3 px-3 py-2.5 rounded-md transition-all group cursor-pointer",
+            pathname === "/settings" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+          )}>
             <Settings size={20} />
             <span className="font-medium text-sm">Settings</span>
           </div>
         </Link>
-        <Link href="/">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-md text-destructive hover:bg-destructive/10 transition-all group cursor-pointer">
-            <LogOut size={20} />
-            <span className="font-medium text-sm">Log out</span>
-          </div>
-        </Link>
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-destructive hover:bg-destructive/10 transition-all group cursor-pointer"
+        >
+          <LogOut size={20} />
+          <span className="font-medium text-sm">Log out</span>
+        </button>
       </div>
     </nav>
   )

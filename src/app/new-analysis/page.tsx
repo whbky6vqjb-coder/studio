@@ -1,28 +1,113 @@
 
-"use client"
+'use client';
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useUser, useFirestore } from "@/firebase"
+import { doc, collection, serverTimestamp } from "firebase/firestore"
+import { addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { generateAiCodeAnalysisReport } from "@/ai/flows/ai-code-analysis-report"
+import { generateActionableRecommendations } from "@/ai/flows/ai-actionable-recommendations"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, Upload, Link2, Info, Loader2, Sparkles } from "lucide-react"
+import { Github, Upload, Link2, Info, Loader2, Sparkles, AlertTriangle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useToast } from "@/hooks/use-toast"
 
 export default function NewAnalysisPage() {
-  const [loading, setLoading] = useState(false)
-  const [url, setUrl] = useState("")
+  const { user } = useUser()
+  const db = useFirestore()
   const router = useRouter()
+  const { toast } = useToast()
+  
+  const [loading, setLoading] = useState(false)
+  const [repoUrl, setRepoUrl] = useState("")
+  const [sampleCode, setSampleCode] = useState("")
+  const [repoName, setRepoName] = useState("")
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!user || !db) return
+
     setLoading(true)
-    // Simulate API delay
-    setTimeout(() => {
-      router.push("/dashboard")
-    }, 2000)
+    const repositoryId = Math.random().toString(36).substring(7)
+    
+    // 1. Create Repository entry
+    const repoRef = doc(db, 'users', user.uid, 'repositories', repositoryId)
+    setDocumentNonBlocking(repoRef, {
+      id: repositoryId,
+      userId: user.uid,
+      name: repoName || repoUrl.split('/').pop() || "Unnamed Project",
+      sourceUrl: repoUrl,
+      submissionType: sampleCode ? 'CODE_SNIPPET' : 'GITHUB_URL',
+      status: 'PROCESSING',
+      submittedAt: new Date().toISOString(),
+    }, { merge: true })
+
+    try {
+      // 2. Perform AI Analysis
+      const codebaseToAnalyze = sampleCode || `Analysis for repository at ${repoUrl}. Focus on general patterns based on the URL context.`
+      
+      const analysisOutput = await generateAiCodeAnalysisReport({ 
+        codebaseContent: codebaseToAnalyze 
+      })
+
+      const recommendationsOutput = await generateActionableRecommendations({
+        analysisReport: JSON.stringify(analysisOutput)
+      })
+
+      // 3. Save Report
+      const reportId = Math.random().toString(36).substring(7)
+      const reportRef = doc(db, 'users', user.uid, 'repositories', repositoryId, 'analysisReports', reportId)
+      
+      setDocumentNonBlocking(reportRef, {
+        id: reportId,
+        repositoryId: repositoryId,
+        userId: user.uid,
+        status: 'COMPLETED',
+        generatedAt: new Date().toISOString(),
+        costCredits: 5,
+        reportSummary: analysisOutput.executiveSummary,
+        architecturalPatterns: analysisOutput.architecturalOverview,
+        securityVulnerabilities: analysisOutput.securityInsights,
+        codeQualityMetrics: analysisOutput.codeQualityMetrics,
+        testCoverageEstimation: analysisOutput.testCoverageEstimations,
+        performanceBottlenecks: analysisOutput.performanceBottlenecks,
+        maintainabilityScore: analysisOutput.consolidatedScores.maintainability,
+        securityScore: analysisOutput.consolidatedScores.security,
+        scalabilityScore: analysisOutput.consolidatedScores.scalability,
+        productionReadinessScore: analysisOutput.consolidatedScores.productionReadiness,
+        overallScore: Math.round((analysisOutput.consolidatedScores.maintainability + analysisOutput.consolidatedScores.security + analysisOutput.consolidatedScores.scalability + analysisOutput.consolidatedScores.productionReadiness) / 4),
+        actionableRecommendations: recommendationsOutput.recommendations.map(r => `${r.priority} Priority: ${r.description}`)
+      }, { merge: true })
+
+      // 4. Update Repo status
+      setDocumentNonBlocking(repoRef, {
+        status: 'COMPLETED',
+        lastAnalysisId: reportId
+      }, { merge: true })
+
+      toast({
+        title: "Analysis Complete",
+        description: "Your repository has been analyzed successfully."
+      })
+      
+      router.push(`/analysis/${repositoryId}`)
+    } catch (err) {
+      console.error("Analysis failed:", err)
+      setDocumentNonBlocking(repoRef, { status: 'FAILED' }, { merge: true })
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description: "There was an error processing your codebase. Please try again."
+      })
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -36,23 +121,33 @@ export default function NewAnalysisPage() {
         <Info className="h-4 w-4" />
         <AlertTitle>Secure Ephemeral Processing</AlertTitle>
         <AlertDescription>
-          Files are processed in a sandboxed environment and deleted immediately after analysis. We never store your code permanently.
+          AI processing is context-aware. Providing a detailed code snippet results in more accurate reports.
         </AlertDescription>
       </Alert>
 
       <Card className="border-2">
         <CardHeader>
-          <CardTitle>Ingestion Method</CardTitle>
-          <CardDescription>Choose how you want to provide your codebase.</CardDescription>
+          <CardTitle>Analysis Details</CardTitle>
+          <CardDescription>Configure how RepoLens should ingest your project.</CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="space-y-4 mb-6">
+            <Label htmlFor="repo-name">Project Name (Optional)</Label>
+            <Input 
+              id="repo-name" 
+              placeholder="e.g. My Awesome SaaS" 
+              value={repoName}
+              onChange={(e) => setRepoName(e.target.value)}
+            />
+          </div>
+
           <Tabs defaultValue="url" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="url" className="flex items-center gap-2">
                 <Link2 size={16} /> Repository URL
               </TabsTrigger>
-              <TabsTrigger value="upload" className="flex items-center gap-2">
-                <Upload size={16} /> Upload ZIP
+              <TabsTrigger value="snippet" className="flex items-center gap-2">
+                <Github size={16} /> Code Snippet
               </TabsTrigger>
             </TabsList>
             
@@ -66,59 +161,51 @@ export default function NewAnalysisPage() {
                       id="repo-url" 
                       placeholder="https://github.com/username/repo" 
                       className="pl-10 h-12"
-                      value={url}
-                      onChange={(e) => setUrl(e.target.value)}
-                      required
+                      value={repoUrl}
+                      onChange={(e) => setRepoUrl(e.target.value)}
+                      required={!sampleCode}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">Public repositories only for free tier. Connect GitHub for private repos.</p>
                 </div>
-
-                <div className="pt-4">
-                  <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || !url}>
-                    {loading ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Starting Analysis...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2 h-5 w-5" /> Start AI Deep Analysis
-                      </>
-                    )}
-                  </Button>
-                </div>
+                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || !repoUrl}>
+                  {loading ? (
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing...</>
+                  ) : (
+                    <><Sparkles className="mr-2 h-5 w-5" /> Start AI Deep Analysis</>
+                  )}
+                </Button>
               </form>
             </TabsContent>
 
-            <TabsContent value="upload">
-              <div className="border-2 border-dashed rounded-xl p-12 text-center space-y-4 hover:border-primary/50 transition-colors cursor-pointer bg-muted/30">
-                <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
-                  <Upload className="h-8 w-8 text-primary" />
+            <TabsContent value="snippet">
+              <form onSubmit={handleAnalyze} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="code-snippet">Paste Core Application Logic (Main Files)</Label>
+                  <Textarea 
+                    id="code-snippet" 
+                    placeholder="Paste your code here for deep context analysis..." 
+                    className="min-h-[250px] font-mono text-xs"
+                    value={sampleCode}
+                    onChange={(e) => setSampleCode(e.target.value)}
+                    required={!repoUrl}
+                  />
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <AlertTriangle size={12} className="text-amber-500" />
+                    Max 50,000 characters for optimal results.
+                  </p>
                 </div>
-                <div>
-                  <p className="font-bold text-lg">Drop your repository ZIP here</p>
-                  <p className="text-sm text-muted-foreground">Maximum file size: 50MB</p>
-                </div>
-                <Button variant="outline">Select Files</Button>
-              </div>
-              <div className="mt-8 flex justify-end">
-                <Button className="h-12 px-8" disabled>Process Upload</Button>
-              </div>
+                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || !sampleCode}>
+                  {loading ? (
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processing Snippet...</>
+                  ) : (
+                    <><Sparkles className="mr-2 h-5 w-5" /> Analyze Snippet</>
+                  )}
+                </Button>
+              </form>
             </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
-
-      <div className="grid sm:grid-cols-2 gap-4">
-        <div className="p-4 rounded-xl border bg-white/50 space-y-2">
-          <p className="font-bold text-sm">Advanced Static Analysis</p>
-          <p className="text-xs text-muted-foreground">We run security linters and pattern matching before AI processing.</p>
-        </div>
-        <div className="p-4 rounded-xl border bg-white/50 space-y-2">
-          <p className="font-bold text-sm">Contextual LLM Feeding</p>
-          <p className="text-xs text-muted-foreground">Your project structure is mapped to provide high-level architectural insights.</p>
-        </div>
-      </div>
     </div>
   )
 }

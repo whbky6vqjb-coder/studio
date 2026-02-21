@@ -1,26 +1,60 @@
 
+'use client';
+
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Code2, CreditCard, Clock, CheckCircle2, AlertCircle, PlusCircle, ArrowRight } from "lucide-react"
-import { ScoreMetric } from "@/components/ScoreMetric"
+import { Progress } from "@/components/ui/progress"
+import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2 } from "lucide-react"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, orderBy, limit } from "firebase/firestore"
+import { useEffect } from "react"
 
 export default function DashboardPage() {
-  // Mock data for the dashboard
-  const recentAnalyses = [
-    { id: "1", name: "next-saas-starter", status: "completed", score: 88, date: "2 hours ago" },
-    { id: "2", name: "rust-api-gateway", status: "completed", score: 92, date: "1 day ago" },
-    { id: "3", name: "ecommerce-platform", status: "analyzing", score: 0, date: "Just now" },
-  ]
+  const { user, isUserLoading } = useUser()
+  const db = useFirestore()
+  const router = useRouter()
 
-  const credits = { available: 12, total: 25 }
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login')
+    }
+  }, [user, isUserLoading, router])
+
+  const reposQuery = useMemoFirebase(() => {
+    if (!db || !user) return null
+    return query(
+      collection(db, 'users', user.uid, 'repositories'),
+      orderBy('submittedAt', 'desc'),
+      limit(5)
+    )
+  }, [db, user])
+
+  const userDocQuery = useMemoFirebase(() => {
+    if (!db || !user) return null
+    return collection(db, 'users')
+  }, [db, user])
+
+  const { data: repositories, isLoading: isReposLoading } = useCollection(reposQuery)
+  
+  // Credits mock for UI consistency until we have real logic
+  const credits = { available: 10, total: 20 }
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-headline font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back. You have {credits.available} analysis credits remaining.</p>
+          <p className="text-muted-foreground">Welcome back, {user.displayName || user.email || 'Developer'}.</p>
         </div>
         <Button asChild className="shadow-lg">
           <Link href="/new-analysis">
@@ -41,42 +75,58 @@ export default function DashboardPage() {
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {recentAnalyses.map((analysis) => (
-                <Link key={analysis.id} href={`/analysis/${analysis.id}`}>
-                  <div className="flex items-center justify-between p-4 rounded-xl border bg-white/50 hover:bg-white hover:shadow-md transition-all group cursor-pointer">
-                    <div className="flex items-center gap-4">
-                      <div className="p-2 bg-primary/5 rounded-lg text-primary">
-                        <Code2 size={20} />
-                      </div>
-                      <div>
-                        <p className="font-bold text-sm lg:text-base">{analysis.name}</p>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                          <Clock size={12} />
-                          <span>{analysis.date}</span>
-                          <span className="h-1 w-1 bg-muted-foreground rounded-full" />
-                          <span className="capitalize">{analysis.status}</span>
+            {isReposLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="h-20 w-full bg-muted animate-pulse rounded-xl" />
+                ))}
+              </div>
+            ) : repositories && repositories.length > 0 ? (
+              <div className="space-y-4">
+                {repositories.map((repo) => (
+                  <Link key={repo.id} href={`/analysis/${repo.id}`}>
+                    <div className="flex items-center justify-between p-4 rounded-xl border bg-white/50 hover:bg-white hover:shadow-md transition-all group cursor-pointer">
+                      <div className="flex items-center gap-4">
+                        <div className="p-2 bg-primary/5 rounded-lg text-primary">
+                          <Code2 size={20} />
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm lg:text-base">{repo.name}</p>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                            <Clock size={12} />
+                            <span>{new Date(repo.submittedAt).toLocaleDateString()}</span>
+                            <span className="h-1 w-1 bg-muted-foreground rounded-full" />
+                            <span className="capitalize">{repo.status}</span>
+                          </div>
                         </div>
                       </div>
+                      <div className="flex items-center gap-4">
+                        {repo.status === "COMPLETED" ? (
+                          <div className="text-right hidden sm:block">
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Ready</p>
+                            <CheckCircle2 size={18} className="text-emerald-500 ml-auto" />
+                          </div>
+                        ) : (
+                          <div className="animate-pulse flex items-center gap-2 text-muted-foreground">
+                            <div className="h-2 w-2 bg-primary rounded-full animate-ping" />
+                            <span className="text-xs font-medium">Processing...</span>
+                          </div>
+                        )}
+                        <ArrowRight size={18} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      {analysis.status === "completed" ? (
-                        <div className="text-right hidden sm:block">
-                          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Score</p>
-                          <p className="text-lg font-bold">{analysis.score}%</p>
-                        </div>
-                      ) : (
-                        <div className="animate-pulse flex items-center gap-2 text-muted-foreground">
-                          <div className="h-2 w-2 bg-primary rounded-full animate-ping" />
-                          <span className="text-xs font-medium">Analyzing...</span>
-                        </div>
-                      )}
-                      <ArrowRight size={18} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12 border-2 border-dashed rounded-xl space-y-4">
+                <Code2 size={48} className="mx-auto text-muted-foreground opacity-20" />
+                <p className="text-muted-foreground font-medium">No analyses yet.</p>
+                <Button variant="outline" asChild>
+                  <Link href="/new-analysis">Start your first analysis</Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -93,7 +143,9 @@ export default function DashboardPage() {
                 <span className="font-bold">{credits.available} / {credits.total}</span>
               </div>
               <Progress value={(credits.available / credits.total) * 100} className="h-3" />
-              <Button variant="outline" className="w-full mt-2 bg-white hover:bg-primary hover:text-primary-foreground transition-all">Buy More Credits</Button>
+              <Button variant="outline" className="w-full mt-2 bg-white hover:bg-primary hover:text-primary-foreground transition-all" asChild>
+                <Link href="/billing">Buy More Credits</Link>
+              </Button>
             </CardContent>
           </Card>
 
@@ -117,33 +169,9 @@ export default function DashboardPage() {
               </div>
               <Button className="w-full mt-4 bg-white text-primary hover:bg-white/90">Upgrade Now</Button>
             </CardContent>
-            {/* Abstract decoration */}
-            <div className="absolute -right-4 -bottom-4 opacity-10">
-              <ShieldCheck size={120} />
-            </div>
           </Card>
         </div>
       </div>
     </div>
-  )
-}
-
-function ShieldCheck(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
   )
 }
