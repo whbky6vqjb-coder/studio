@@ -10,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, Info } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, Info, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -27,7 +27,6 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // URL de rappel exacte pour ce projet Firebase
   const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
 
   useEffect(() => {
@@ -49,10 +48,10 @@ export default function LoginPage() {
     console.error(`Auth error (${provider}):`, error);
     let message = "Une erreur est survenue lors de l'authentification.";
     
-    if (error.code === 'auth/operation-not-allowed') {
+    if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
       setConfigError({
         provider,
-        message: `Le fournisseur ${provider} n'est pas activé ou mal configuré.`
+        message: `La connexion via ${provider} n'est pas encore activée dans votre console Firebase.`
       });
     } else if (error.code === 'auth/popup-closed-by-user') {
       message = "La fenêtre de connexion a été fermée.";
@@ -125,19 +124,23 @@ export default function LoginPage() {
               <AlertCircle className="h-4 w-4" />
               <AlertTitle className="font-bold">Problème de Configuration</AlertTitle>
               <AlertDescription className="text-xs mt-2 space-y-4">
-                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, vérifiez les points suivants :</p>
+                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, c'est que l'ID Client est invalide.</p>
                 
                 <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value="steps" className="border-none">
                     <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
                       <div className="flex items-center gap-2">
-                        <Info size={12} /> Guide de résolution
+                        <Info size={12} /> Guide de résolution 404
                       </div>
                     </AccordionTrigger>
                     <AccordionContent className="space-y-3 pt-2">
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                        <p className="font-semibold text-foreground">1. URL de rappel (Callback URL)</p>
-                        <p>Dans GitHub, ce champ doit être EXACTEMENT :</p>
+                        <p className="font-semibold text-foreground">1. Vérifier l'ID Client</p>
+                        <p>Retournez sur GitHub > Developer Settings. L'ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
+                      </div>
+                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
+                        <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
+                        <p>Dans GitHub, ce champ doit être :</p>
                         <div className="flex items-center gap-2">
                           <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
                           <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
@@ -146,12 +149,8 @@ export default function LoginPage() {
                         </div>
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
-                        <p className="font-semibold">2. ID Client & Secret</p>
-                        <p>Vérifiez qu'il n'y a pas d'espaces dans la console Firebase pour ces deux valeurs.</p>
-                      </div>
-                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
                         <p className="font-semibold">3. Domaines Autorisés</p>
-                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez <code>repo-lens.ai</code>.</p>
+                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez votre domaine <code>repo-lens.ai</code>.</p>
                       </div>
                       <a 
                         href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
@@ -198,7 +197,7 @@ export default function LoginPage() {
                 <span className="w-full border-t border-muted" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground font-medium">Ou accès rapide</span>
+                <span className="bg-card px-2 text-muted-foreground font-medium">Ou accès sans friction</span>
               </div>
             </div>
 
@@ -208,13 +207,13 @@ export default function LoginPage() {
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
-              Continuer en tant qu'invité
+              <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu'invité
             </Button>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
           <p className="text-[10px] text-muted-foreground max-w-[250px]">
-            En utilisant RepoLens AI, vous acceptez nos conditions de service.
+            En utilisant RepoLens AI, vous acceptez nos conditions de service et notre politique de confidentialité.
           </p>
           <Link href="/" className="text-xs text-primary hover:underline font-bold">
             Retour à l'accueil
