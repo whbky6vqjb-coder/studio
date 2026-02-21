@@ -151,7 +151,7 @@ export default function LoginPage() {
 
                     <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
                       <p className="font-semibold">3. Domaines Autorisés</p>
-                      <p>Firebase &gt; Auth &gt; Settings. Ajoutez :</p>
+                      <p>Firebase &gt; Auth &gt; Settings &gt; Authorized domains. Ajoutez :</p>
                       <code className="bg-muted px-2 py-1 rounded block text-center">repo-lens.ai</code>
                     </div>
 
