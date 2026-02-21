@@ -18,10 +18,13 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setMounted(true)
-    if (!isUserLoading && !user) {
+  }, [])
+
+  useEffect(() => {
+    if (mounted && !isUserLoading && !user) {
       router.push('/login')
     }
-  }, [user, isUserLoading, router])
+  }, [user, isUserLoading, router, mounted])
 
   const reposQuery = useMemoFirebase(() => {
     if (!db || !user) return null
@@ -34,7 +37,6 @@ export default function DashboardPage() {
 
   const { data: repositories, isLoading: isReposLoading } = useCollection(reposQuery)
   
-  // Real credits from user object if it existed, otherwise mock for UI
   const availableCredits = 10;
   const totalCredits = 20;
 
@@ -153,7 +155,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-primary text-primary-foreground overflow-hidden relative">
+          <Card className="bg-primary text-primary-foreground overflow-hidden relative border-none shadow-xl">
             <CardHeader>
               <CardTitle>Pro Plan Features</CardTitle>
               <CardDescription className="text-primary-foreground/70">Unlock full security audits.</CardDescription>

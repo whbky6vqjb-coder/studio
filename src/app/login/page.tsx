@@ -10,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,6 +20,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
   
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -29,6 +30,7 @@ export default function LoginPage() {
   const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
 
   useEffect(() => {
+    setMounted(true);
     if (user && !isUserLoading) {
       router.push('/dashboard');
     }
@@ -91,7 +93,7 @@ export default function LoginPage() {
     }
   };
 
-  if (isUserLoading) {
+  if (isUserLoading || !mounted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -112,56 +114,6 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle className="font-bold text-sm">Guide de Résolution 404 GitHub</AlertTitle>
-            <AlertDescription className="text-xs mt-2 space-y-4">
-              <p>Si vous voyez une 404 sur GitHub, c&apos;est que GitHub ne reconnaît pas l&apos;ID Client envoyé.</p>
-              
-              <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="steps" className="border-none">
-                  <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
-                    Instructions étape par étape
-                  </AccordionTrigger>
-                  <AccordionContent className="space-y-3 pt-2">
-                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                      <p className="font-semibold text-foreground">1. Vérifier l&apos;ID Client</p>
-                      <p>GitHub &gt; Developer Settings &gt; OAuth Apps. L&apos;ID doit être exactement :</p>
-                      <code className="bg-muted px-2 py-1 rounded block text-center font-bold">Ov23liXUTRItOjEevOjX</code>
-                      <p className="text-[10px] italic text-center">Vérifiez l&apos;absence d&apos;espaces dans Firebase.</p>
-                    </div>
-                    
-                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                      <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
-                      <p>Dans GitHub, ce champ DOIT être :</p>
-                      <div className="flex items-center gap-2">
-                        <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
-                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
-                          {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
-                      <p className="font-semibold">3. Domaines Autorisés</p>
-                      <p>Firebase &gt; Auth &gt; Settings &gt; Authorized domains. Ajoutez :</p>
-                      <code className="bg-muted px-2 py-1 rounded block text-center font-bold">repo-lens.ai</code>
-                    </div>
-
-                    <a 
-                      href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1 text-primary underline font-bold py-2 bg-primary/5 rounded-md"
-                    >
-                      Ouvrir Firebase Console <ExternalLink size={12} />
-                    </a>
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </AlertDescription>
-          </Alert>
-
           <div className="grid grid-cols-1 gap-4">
             <Button 
               variant="outline" 
@@ -205,6 +157,55 @@ export default function LoginPage() {
               <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu&apos;invité
             </Button>
           </div>
+
+          <Accordion type="single" collapsible className="w-full border rounded-lg bg-muted/20">
+            <AccordionItem value="debug" className="border-none">
+              <AccordionTrigger className="px-4 py-2 text-xs font-semibold hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <HelpCircle size={14} className="text-muted-foreground" />
+                  <span>Besoin d&apos;aide pour la configuration ?</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 space-y-4">
+                <Alert variant="destructive" className="bg-white border-destructive/20 mt-2">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle className="text-xs font-bold">Guide 404 GitHub</AlertTitle>
+                  <AlertDescription className="text-[10px] space-y-3 mt-1">
+                    <p>Si GitHub affiche une 404 après avoir cliqué, vérifiez ces points :</p>
+                    <div className="space-y-2">
+                      <div className="bg-muted p-2 rounded">
+                        <p className="font-bold">1. ID Client</p>
+                        <code className="block mt-1 font-mono text-[9px] break-all">Ov23liXUTRItOjEevOjX</code>
+                        <p className="mt-1">Vérifiez l&apos;absence d&apos;espaces dans la console Firebase.</p>
+                      </div>
+                      <div className="bg-muted p-2 rounded">
+                        <p className="font-bold">2. Callback URL</p>
+                        <div className="flex items-center gap-1 mt-1">
+                          <code className="flex-1 font-mono text-[9px] truncate">{callbackUrl}</code>
+                          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={copyToClipboard}>
+                            {copied ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="bg-muted p-2 rounded">
+                        <p className="font-bold">3. Authorized Domains</p>
+                        <p>Dans Firebase &gt; Auth &gt; Settings, ajoutez :</p>
+                        <code className="font-bold">repo-lens.ai</code>
+                      </div>
+                    </div>
+                    <a 
+                      href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline font-bold mt-2"
+                    >
+                      Ouvrir Firebase Console <ExternalLink size={10} />
+                    </a>
+                  </AlertDescription>
+                </Alert>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
           <p className="text-[10px] text-muted-foreground max-w-[250px]">

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
@@ -7,10 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Code2, Clock, ArrowRight, Loader2, Calendar } from "lucide-react"
 import Link from "next/link"
+import { useState, useEffect } from "react"
 
 export default function HistoryPage() {
   const { user } = useUser()
   const db = useFirestore()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const historyQuery = useMemoFirebase(() => {
     if (!db || !user) return null
@@ -21,6 +26,8 @@ export default function HistoryPage() {
   }, [db, user])
 
   const { data: repositories, isLoading } = useCollection(historyQuery)
+
+  if (!mounted) return null
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
