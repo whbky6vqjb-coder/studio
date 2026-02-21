@@ -48,6 +48,7 @@ export default function LoginPage() {
     console.error(`Auth error (${provider}):`, error);
     let message = "Une erreur est survenue lors de l'authentification.";
     
+    // Check for common configuration errors
     if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
       setConfigError({
         provider,
@@ -124,7 +125,7 @@ export default function LoginPage() {
               <AlertCircle className="h-4 w-4" />
               <AlertTitle className="font-bold">Problème de Configuration</AlertTitle>
               <AlertDescription className="text-xs mt-2 space-y-4">
-                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, c'est que l'ID Client est invalide.</p>
+                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, c&apos;est que l&apos;ID Client est invalide ou l&apos;application est mal configurée.</p>
                 
                 <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value="steps" className="border-none">
@@ -135,8 +136,8 @@ export default function LoginPage() {
                     </AccordionTrigger>
                     <AccordionContent className="space-y-3 pt-2">
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                        <p className="font-semibold text-foreground">1. Vérifier l'ID Client</p>
-                        <p>Retournez sur GitHub &gt; Developer Settings. L'ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
+                        <p className="font-semibold text-foreground">1. Vérifier l&apos;ID Client</p>
+                        <p>Retournez sur GitHub &gt; Developer Settings. L&apos;ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
                         <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
@@ -150,7 +151,7 @@ export default function LoginPage() {
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
                         <p className="font-semibold">3. Domaines Autorisés</p>
-                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez votre domaine <code>repo-lens.ai</code>.</p>
+                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez votre domaine personnalisé <code>repo-lens.ai</code>.</p>
                       </div>
                       <a 
                         href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
@@ -207,7 +208,7 @@ export default function LoginPage() {
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
-              <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu'invité
+              <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu&apos;invité
             </Button>
           </div>
         </CardContent>
@@ -216,7 +217,7 @@ export default function LoginPage() {
             En utilisant RepoLens AI, vous acceptez nos conditions de service et notre politique de confidentialité.
           </p>
           <Link href="/" className="text-xs text-primary hover:underline font-bold">
-            Retour à l'accueil
+            Retour à l&apos;accueil
           </Link>
         </CardFooter>
       </Card>
