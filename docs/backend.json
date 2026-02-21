@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -255,7 +254,6 @@
   },
   "auth": {
     "providers": [
-      "password",
       "anonymous",
       "github.com",
       "google.com"

@@ -4,25 +4,18 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { 
-  initiateEmailSignIn, 
-  initiateEmailSignUp, 
   initiateAnonymousSignIn,
   initiateGithubSignIn,
   initiateGoogleSignIn
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Code2, Github, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [configError, setConfigError] = useState<string | null>(null);
   
@@ -39,44 +32,24 @@ export default function LoginPage() {
 
   const handleError = (error: any, provider: string) => {
     console.error(`Auth error (${provider}):`, error);
-    let message = "An error occurred during authentication.";
+    let message = "Une erreur est survenue lors de l'authentification.";
     
     if (error.code === 'auth/operation-not-allowed') {
-      const instruction = `The ${provider} sign-in method is not enabled in your Firebase Console. Please go to Authentication > Sign-in method and enable it.`;
+      const instruction = `La méthode de connexion ${provider} n'est pas activée dans votre console Firebase. Veuillez l'activer dans Authentication > Sign-in method.`;
       setConfigError(instruction);
       message = instruction;
     } else if (error.code === 'auth/popup-closed-by-user') {
-      message = "The sign-in popup was closed before completion.";
-    } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-      message = "Invalid email or password.";
-    } else if (error.code === 'auth/email-already-in-use') {
-      message = "This email is already registered.";
+      message = "La fenêtre de connexion a été fermée avant la fin de l'opération.";
     } else {
       message = error.message || message;
     }
 
     toast({
       variant: "destructive",
-      title: "Authentication Error",
+      title: "Erreur d'authentification",
       description: message,
     });
     setIsSubmitting(false);
-  };
-
-  const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    setConfigError(null);
-    try {
-      if (isSignUp) {
-        await initiateEmailSignUp(auth, email, password);
-      } else {
-        await initiateEmailSignIn(auth, email, password);
-      }
-    } catch (error: any) {
-      handleError(error, "Email/Password");
-    }
   };
 
   const handleGoogleSignIn = async () => {
@@ -108,7 +81,7 @@ export default function LoginPage() {
     try {
       await initiateAnonymousSignIn(auth);
     } catch (error: any) {
-      handleError(error, "Anonymous/Guest");
+      handleError(error, "Accès Invité");
     }
   };
 
@@ -131,62 +104,24 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>
           <CardDescription>
-            {isSignUp ? 'Create an account to audit your code' : 'Sign in to access your analyses'}
+            Connectez-vous pour accéder à vos analyses de code
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6">
           {configError && (
-            <Alert variant="destructive" className="mb-4">
+            <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Configuration Required</AlertTitle>
+              <AlertTitle>Configuration requise</AlertTitle>
               <AlertDescription className="text-xs">
                 {configError}
               </AlertDescription>
             </Alert>
           )}
 
-          <form onSubmit={handleAuth} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-11"
-              />
-            </div>
-            <Button type="submit" className="w-full h-11 text-base font-semibold shadow-md" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="animate-spin h-5 w-5" /> : (isSignUp ? "Sign Up" : "Sign In")}
-            </Button>
-          </form>
-
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-muted" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-4">
             <Button 
               variant="outline" 
-              className="h-11 bg-white hover:bg-slate-50 border-slate-200" 
+              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium" 
               onClick={handleGoogleSignIn} 
               disabled={isSubmitting}
             >
@@ -208,37 +143,40 @@ export default function LoginPage() {
                   fill="#EA4335"
                 />
               </svg>
-              Google
+              Continuer avec Google
             </Button>
-            <div className="grid grid-cols-2 gap-3">
-              <Button 
-                variant="outline" 
-                className="h-11 bg-white hover:bg-slate-50 border-slate-200" 
-                onClick={handleGithubSignIn} 
-                disabled={isSubmitting}
-              >
-                <Github className="mr-2 h-5 w-5" /> GitHub
-              </Button>
-              <Button 
-                variant="outline" 
-                className="h-11 bg-white hover:bg-slate-50 border-slate-200" 
-                onClick={handleGuestSignIn} 
-                disabled={isSubmitting}
-              >
-                Guest Access
-              </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium" 
+              onClick={handleGithubSignIn} 
+              disabled={isSubmitting}
+            >
+              <Github className="mr-2 h-5 w-5" /> Continuer avec GitHub
+            </Button>
+
+            <div className="relative my-2">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-muted" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground font-medium">Ou</span>
+              </div>
             </div>
+
+            <Button 
+              variant="ghost" 
+              className="h-11 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all" 
+              onClick={handleGuestSignIn} 
+              disabled={isSubmitting}
+            >
+              Accès Invité (Rapide)
+            </Button>
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-4 text-center">
-          <button
-            onClick={() => setIsSignUp(!isSignUp)}
-            className="text-sm text-primary font-medium hover:underline underline-offset-4"
-          >
-            {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up Free"}
-          </button>
-          <Link href="/" className="text-xs text-muted-foreground hover:text-primary transition-colors">
-            Back to Home
+        <CardFooter className="flex justify-center">
+          <Link href="/" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
+            Retour à l'accueil
           </Link>
         </CardFooter>
       </Card>
