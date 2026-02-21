@@ -84,7 +84,6 @@ export default function LoginPage() {
     try {
       await initiateGithubSignIn(auth);
     } catch (error: any) {
-      // Si une 404 survient sur GitHub, c'est souvent l'ID client qui est faux
       handleError(error, "GitHub");
     }
   };
@@ -152,7 +151,7 @@ export default function LoginPage() {
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
                         <p className="font-semibold">3. Domaines Autorisés</p>
-                        <p>Dans Firebase > Authentication > Settings, ajoutez <code>repo-lens.ai</code>.</p>
+                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez <code>repo-lens.ai</code>.</p>
                       </div>
                       <a 
                         href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
