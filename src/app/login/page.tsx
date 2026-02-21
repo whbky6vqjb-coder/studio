@@ -10,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -36,7 +36,7 @@ export default function LoginPage() {
     let message = "Une erreur est survenue lors de l'authentification.";
     
     if (error.code === 'auth/operation-not-allowed') {
-      const instruction = `La méthode de connexion ${provider} n'est pas activée dans votre console Firebase. Veuillez l'activer dans Authentication > Sign-in method.`;
+      const instruction = `La méthode de connexion ${provider} n'est pas activée dans votre console Firebase (Projet: studio-2857833926-91d2d). Veuillez l'activer dans Authentication > Sign-in method.`;
       setConfigError(instruction);
       message = instruction;
     } else if (error.code === 'auth/popup-closed-by-user') {
@@ -110,11 +110,19 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           {configError && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="bg-destructive/5">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Configuration requise</AlertTitle>
-              <AlertDescription className="text-xs">
-                {configError}
+              <AlertTitle className="font-bold">Configuration requise</AlertTitle>
+              <AlertDescription className="text-xs mt-1 space-y-2">
+                <p>{configError}</p>
+                <a 
+                  href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-primary underline font-medium"
+                >
+                  Ouvrir la console Firebase <ExternalLink size={12} />
+                </a>
               </AlertDescription>
             </Alert>
           )}
@@ -122,7 +130,7 @@ export default function LoginPage() {
           <div className="grid grid-cols-1 gap-4">
             <Button 
               variant="outline" 
-              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium" 
+              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium shadow-sm" 
               onClick={handleGoogleSignIn} 
               disabled={isSubmitting}
             >
@@ -149,7 +157,7 @@ export default function LoginPage() {
             
             <Button 
               variant="outline" 
-              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium" 
+              className="h-12 bg-white hover:bg-slate-50 border-slate-200 text-base font-medium shadow-sm" 
               onClick={handleGithubSignIn} 
               disabled={isSubmitting}
             >
@@ -167,7 +175,7 @@ export default function LoginPage() {
 
             <Button 
               variant="ghost" 
-              className="h-11 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all" 
+              className="h-11 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all font-medium" 
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
@@ -175,7 +183,7 @@ export default function LoginPage() {
             </Button>
           </div>
         </CardContent>
-        <CardFooter className="flex justify-center">
+        <CardFooter className="flex justify-center border-t bg-muted/5 py-4">
           <Link href="/" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
             Retour à l'accueil
           </Link>
