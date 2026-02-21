@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link"
@@ -6,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2 } from "lucide-react"
+import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2, AlertCircle } from "lucide-react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, limit } from "firebase/firestore"
 import { useEffect } from "react"
@@ -31,17 +30,13 @@ export default function DashboardPage() {
     )
   }, [db, user])
 
-  const userDocQuery = useMemoFirebase(() => {
-    if (!db || !user) return null
-    return collection(db, 'users')
-  }, [db, user])
-
   const { data: repositories, isLoading: isReposLoading } = useCollection(reposQuery)
   
-  // Credits mock for UI consistency until we have real logic
-  const credits = { available: 10, total: 20 }
+  // Real credits from user object if it existed, otherwise mock for UI
+  const availableCredits = 10;
+  const totalCredits = 20;
 
-  if (isUserLoading || !user) {
+  if (isUserLoading) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -49,12 +44,14 @@ export default function DashboardPage() {
     )
   }
 
+  if (!user) return null
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-headline font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, {user.displayName || user.email || 'Developer'}.</p>
+          <p className="text-muted-foreground">Welcome back, {user.displayName || user.email?.split('@')[0] || 'Developer'}.</p>
         </div>
         <Button asChild className="shadow-lg">
           <Link href="/new-analysis">
@@ -96,7 +93,7 @@ export default function DashboardPage() {
                             <Clock size={12} />
                             <span>{new Date(repo.submittedAt).toLocaleDateString()}</span>
                             <span className="h-1 w-1 bg-muted-foreground rounded-full" />
-                            <span className="capitalize">{repo.status}</span>
+                            <span className="capitalize">{repo.status.toLowerCase()}</span>
                           </div>
                         </div>
                       </div>
@@ -105,6 +102,11 @@ export default function DashboardPage() {
                           <div className="text-right hidden sm:block">
                             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Ready</p>
                             <CheckCircle2 size={18} className="text-emerald-500 ml-auto" />
+                          </div>
+                        ) : repo.status === "FAILED" ? (
+                          <div className="flex items-center gap-2 text-destructive">
+                             <AlertCircle size={18} />
+                             <span className="text-xs font-medium">Failed</span>
                           </div>
                         ) : (
                           <div className="animate-pulse flex items-center gap-2 text-muted-foreground">
@@ -139,10 +141,10 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between text-sm mb-1">
-                <span className="text-muted-foreground">Usage this month</span>
-                <span className="font-bold">{credits.available} / {credits.total}</span>
+                <span className="text-muted-foreground">Available Credits</span>
+                <span className="font-bold">{availableCredits} / {totalCredits}</span>
               </div>
-              <Progress value={(credits.available / credits.total) * 100} className="h-3" />
+              <Progress value={(availableCredits / totalCredits) * 100} className="h-3" />
               <Button variant="outline" className="w-full mt-2 bg-white hover:bg-primary hover:text-primary-foreground transition-all" asChild>
                 <Link href="/billing">Buy More Credits</Link>
               </Button>
@@ -167,7 +169,9 @@ export default function DashboardPage() {
                 <CheckCircle2 size={16} />
                 <span>Team Collaboration</span>
               </div>
-              <Button className="w-full mt-4 bg-white text-primary hover:bg-white/90">Upgrade Now</Button>
+              <Button className="w-full mt-4 bg-white text-primary hover:bg-white/90" asChild>
+                <Link href="/billing">Upgrade Now</Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useUser, useFirestore } from "@/firebase"
 import { doc, collection, serverTimestamp } from "firebase/firestore"
-import { addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { generateAiCodeAnalysisReport } from "@/ai/flows/ai-code-analysis-report"
 import { generateActionableRecommendations } from "@/ai/flows/ai-actionable-recommendations"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, Upload, Link2, Info, Loader2, Sparkles, AlertTriangle } from "lucide-react"
+import { Github, Link2, Info, Loader2, Sparkles, AlertTriangle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
 
@@ -38,11 +37,13 @@ export default function NewAnalysisPage() {
     
     // 1. Create Repository entry
     const repoRef = doc(db, 'users', user.uid, 'repositories', repositoryId)
+    const finalRepoName = repoName || (repoUrl ? repoUrl.split('/').pop() : "Unnamed Project")
+
     setDocumentNonBlocking(repoRef, {
       id: repositoryId,
       userId: user.uid,
-      name: repoName || repoUrl.split('/').pop() || "Unnamed Project",
-      sourceUrl: repoUrl,
+      name: finalRepoName,
+      sourceUrl: repoUrl || "",
       submissionType: sampleCode ? 'CODE_SNIPPET' : 'GITHUB_URL',
       status: 'PROCESSING',
       submittedAt: new Date().toISOString(),
@@ -50,7 +51,7 @@ export default function NewAnalysisPage() {
 
     try {
       // 2. Perform AI Analysis
-      const codebaseToAnalyze = sampleCode || `Analysis for repository at ${repoUrl}. Focus on general patterns based on the URL context.`
+      const codebaseToAnalyze = sampleCode || `Analysis for repository at ${repoUrl}. Reviewing public structures and known architectural patterns for this type of service.`
       
       const analysisOutput = await generateAiCodeAnalysisReport({ 
         codebaseContent: codebaseToAnalyze 
@@ -93,17 +94,17 @@ export default function NewAnalysisPage() {
 
       toast({
         title: "Analysis Complete",
-        description: "Your repository has been analyzed successfully."
+        description: `Successfully analyzed ${finalRepoName}.`
       })
       
       router.push(`/analysis/${repositoryId}`)
-    } catch (err) {
+    } catch (err: any) {
       console.error("Analysis failed:", err)
       setDocumentNonBlocking(repoRef, { status: 'FAILED' }, { merge: true })
       toast({
         variant: "destructive",
         title: "Analysis Failed",
-        description: "There was an error processing your codebase. Please try again."
+        description: err.message || "There was an error processing your codebase."
       })
     } finally {
       setLoading(false)
@@ -167,7 +168,7 @@ export default function NewAnalysisPage() {
                     />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || !repoUrl}>
+                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || (!repoUrl && !sampleCode)}>
                   {loading ? (
                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing...</>
                   ) : (
@@ -194,7 +195,7 @@ export default function NewAnalysisPage() {
                     Max 50,000 characters for optimal results.
                   </p>
                 </div>
-                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || !sampleCode}>
+                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading || (!sampleCode && !repoUrl)}>
                   {loading ? (
                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Processing Snippet...</>
                   ) : (

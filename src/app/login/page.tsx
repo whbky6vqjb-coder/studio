@@ -1,38 +1,67 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { initiateEmailSignIn, initiateEmailSignUp, initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Code2, Github } from 'lucide-react';
+import { Code2, Github, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
-  const handleAuth = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSignUp) {
-      initiateEmailSignUp(auth, email, password);
-    } else {
-      initiateEmailSignIn(auth, email, password);
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/dashboard');
     }
-    router.push('/dashboard');
+  }, [user, isUserLoading, router]);
+
+  const handleAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      if (isSignUp) {
+        initiateEmailSignUp(auth, email, password);
+      } else {
+        initiateEmailSignIn(auth, email, password);
+      }
+      // Note: non-blocking updates/logins don't return promises to await, 
+      // the FirebaseProvider will handle the redirect via useEffect
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: error.message || "Something went wrong. Please try again.",
+      });
+      setIsSubmitting(false);
+    }
   };
 
   const handleGuest = () => {
+    setIsSubmitting(true);
     initiateAnonymousSignIn(auth);
-    router.push('/dashboard');
   };
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -71,8 +100,8 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <Button type="submit" className="w-full h-11">
-              {isSignUp ? 'Sign Up' : 'Log In'}
+            <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="animate-spin h-4 w-4" /> : (isSignUp ? 'Sign Up' : 'Log In')}
             </Button>
           </form>
           <div className="relative my-6">
@@ -84,10 +113,10 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <Button variant="outline" className="h-11 bg-white" onClick={handleGuest}>
+            <Button variant="outline" className="h-11 bg-white" onClick={handleGuest} disabled={isSubmitting}>
               Guest Access
             </Button>
-            <Button variant="outline" className="h-11 bg-white">
+            <Button variant="outline" className="h-11 bg-white" disabled={isSubmitting}>
               <Github className="mr-2 h-4 w-4" /> GitHub
             </Button>
           </div>

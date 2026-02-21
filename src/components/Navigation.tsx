@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link"
@@ -23,8 +22,12 @@ export function Navigation() {
   if (pathname === "/" || pathname === "/login") return null
 
   const handleLogout = async () => {
-    await signOut(auth)
-    router.push('/')
+    try {
+      await signOut(auth)
+      router.push('/')
+    } catch (error) {
+      console.error("Logout failed:", error)
+    }
   }
 
   return (
