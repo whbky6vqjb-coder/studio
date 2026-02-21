@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIREBASE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy: 
+     * This ruleset enforces a strict User-Ownership model. Access is primarily governed by the 
+     * authenticated user's UID matching the top-level {userId} segment of the document path.
+     *
+     * Data Structure: 
+     * The database follows a hierarchical structure where all user-specific data (repositories, 
+     * reports, and transactions) is nested under a root /users/{userId} document.
+     *
+     * Key Security Decisions:
+     * 1. Path-Based Authorization: We rely on the Firestore path variable {userId} to represent 
+     *    the owner of the data.
+     * 2. Denormalization for Authorization: Essential relational fields (userId, repositoryId) 
+     *    are required to be present on child documents. This allows for stateless authorization 
+     *    checks without using costly get() or exists() calls to parent documents.
+     * 3. Prototyping Flexibility: While authorization is strictly enforced (who can access), 
+     *    data shapes (types and optional fields) are not validated to allow for rapid 
+     *    iteration of the application schema.
+     * 4. Immutable Linkage: On updates, fields used for authorization (like userId) are 
+     *    enforced as immutable to prevent ownership hijacking.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from a signed-in user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user is the owner and the document currently exists. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Rules ---
+
+    /**
+     * @description Rules for user profile documents. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) request with UID 'abc' to path /users/abc
+     * @deny (read) request with UID 'abc' to path /users/xyz
+     * @principle Enforces path-based ownership and relational integrity for the user root.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && (request.resource.data.id == userId);
+      allow update: if isExistingOwner(userId) && (request.resource.data.id == resource.data.id);
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for repositories submitted by a user.
+       * @path /users/{userId}/repositories/{repositoryId}
+       * @allow (create) UID 'abc' creating a repo with userId field 'abc'.
+       * @deny (update) UID 'abc' attempting to change the userId field to 'def'.
+       * @principle Uses denormalized 'userId' to ensure data consistency with the path.
+       */
+      match /repositories/{repositoryId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && (request.resource.data.userId == userId);
+        allow update: if isExistingOwner(userId) && (request.resource.data.userId == resource.data.userId);
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for analysis reports. Requires both userId and repositoryId matching.
+         * @path /users/{userId}/repositories/{repositoryId}/analysisReports/{reportId}
+         * @allow (get) UID 'abc' reading a report under their own repository path.
+         * @deny (create) UID 'abc' creating a report with a mismatched repositoryId in the data.
+         * @principle Validates hierarchical consistency via denormalized relationship fields.
+         */
+        match /analysisReports/{reportId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && (request.resource.data.userId == userId) && (request.resource.data.repositoryId == repositoryId);
+          allow update: if isExistingOwner(userId) && (request.resource.data.userId == resource.data.userId) && (request.resource.data.repositoryId == resource.data.repositoryId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Rules for user credit transactions.
+       * @path /users/{userId}/creditTransactions/{transactionId}
+       * @allow (list) UID 'abc' viewing their own transaction history.
+       * @deny (delete) UID 'xyz' attempting to delete a transaction belonging to UID 'abc'.
+       * @principle Restricts financial history access to the specific account owner.
+       */
+      match /creditTransactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && (request.resource.data.userId == userId);
+        allow update: if isExistingOwner(userId) && (request.resource.data.userId == resource.data.userId);
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
