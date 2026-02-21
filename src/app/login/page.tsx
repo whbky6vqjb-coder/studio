@@ -10,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, Info, ShieldCheck } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -19,7 +19,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [configError, setConfigError] = useState<{provider: string, message: string} | null>(null);
   const [copied, setCopied] = useState(false);
   
   const auth = useAuth();
@@ -49,10 +48,7 @@ export default function LoginPage() {
     let message = "Une erreur est survenue lors de l'authentification.";
     
     if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
-      setConfigError({
-        provider,
-        message: `La connexion via ${provider} n'est pas encore activée dans votre console Firebase.`
-      });
+      message = `La connexion via ${provider} n'est pas encore activée dans votre console Firebase.`;
     } else if (error.code === 'auth/popup-closed-by-user') {
       message = "La fenêtre de connexion a été fermée.";
     }
@@ -68,7 +64,6 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    setConfigError(null);
     try {
       await initiateGoogleSignIn(auth);
     } catch (error: any) {
@@ -79,7 +74,6 @@ export default function LoginPage() {
   const handleGithubSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    setConfigError(null);
     try {
       await initiateGithubSignIn(auth);
     } catch (error: any) {
@@ -90,7 +84,6 @@ export default function LoginPage() {
   const handleGuestSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    setConfigError(null);
     try {
       await initiateAnonymousSignIn(auth);
     } catch (error: any) {
