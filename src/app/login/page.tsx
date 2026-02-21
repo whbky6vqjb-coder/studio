@@ -26,6 +26,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  // L'URL de rappel spécifique à votre projet Firebase
   const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
 
   useEffect(() => {
@@ -111,18 +112,18 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-2xl border-border">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-6">
-            <Logo size={48} className="text-primary" />
+            <Logo size={64} className="text-primary" />
           </div>
           <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>
           <CardDescription>
-            L'intelligence artificielle au service de votre code
+            Analysez votre code en un clic
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {configError && (
             <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="font-bold">Configuration Firebase Requise</AlertTitle>
+              <AlertTitle className="font-bold">Configuration Requise</AlertTitle>
               <AlertDescription className="text-xs mt-2 space-y-3">
                 <p>{configError.message}</p>
                 {configError.provider === "GitHub" && (
@@ -188,13 +189,13 @@ export default function LoginPage() {
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
-              Accès Invité (Rapide)
+              Accès Invité
             </Button>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
           <p className="text-[10px] text-muted-foreground max-w-[250px]">
-            En continuant, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.
+            En continuant, vous acceptez nos conditions d'utilisation.
           </p>
           <Link href="/" className="text-xs text-primary hover:underline font-medium">
             Retour à l'accueil
