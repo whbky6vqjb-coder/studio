@@ -48,7 +48,6 @@ export default function LoginPage() {
     console.error(`Auth error (${provider}):`, error);
     let message = "Une erreur est survenue lors de l'authentification.";
     
-    // Check for common configuration errors
     if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
       setConfigError({
         provider,
@@ -120,53 +119,55 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {configError && (
-            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 animate-in fade-in slide-in-from-top-2">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="font-bold">Problème de Configuration</AlertTitle>
-              <AlertDescription className="text-xs mt-2 space-y-4">
-                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, c&apos;est que l&apos;ID Client est invalide ou l&apos;application est mal configurée.</p>
-                
-                <Accordion type="single" collapsible className="w-full">
-                  <AccordionItem value="steps" className="border-none">
-                    <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
+          <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle className="font-bold text-sm">Guide de Résolution 404 GitHub</AlertTitle>
+            <AlertDescription className="text-xs mt-2 space-y-4">
+              <p>Si vous voyez une 404 sur GitHub, c&apos;est que GitHub ne reconnaît pas l&apos;ID Client envoyé.</p>
+              
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="steps" className="border-none">
+                  <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
+                    Instructions étape par étape
+                  </AccordionTrigger>
+                  <AccordionContent className="space-y-3 pt-2">
+                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
+                      <p className="font-semibold text-foreground">1. Vérifier l&apos;ID Client</p>
+                      <p>GitHub &gt; Developer Settings &gt; OAuth Apps. L&apos;ID doit être exactement :</p>
+                      <code className="bg-muted px-2 py-1 rounded block text-center font-bold">Ov23liXUTRItOjEevOjX</code>
+                      <p className="text-[10px] italic">Vérifiez qu&apos;il n&apos;y a pas d&apos;espace caché dans Firebase.</p>
+                    </div>
+                    
+                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
+                      <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
+                      <p>Dans GitHub, ce champ DOIT être :</p>
                       <div className="flex items-center gap-2">
-                        <Info size={12} /> Guide de résolution 404
+                        <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
+                          {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                        </Button>
                       </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-3 pt-2">
-                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                        <p className="font-semibold text-foreground">1. Vérifier l&apos;ID Client</p>
-                        <p>Retournez sur GitHub &gt; Developer Settings. L&apos;ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
-                      </div>
-                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                        <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
-                        <p>Dans GitHub, ce champ doit être :</p>
-                        <div className="flex items-center gap-2">
-                          <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
-                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
-                            {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-                          </Button>
-                        </div>
-                      </div>
-                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
-                        <p className="font-semibold">3. Domaines Autorisés</p>
-                        <p>Dans Firebase &gt; Authentication &gt; Settings, ajoutez votre domaine personnalisé <code>repo-lens.ai</code>.</p>
-                      </div>
-                      <a 
-                        href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1 text-primary underline font-bold py-2 bg-primary/5 rounded-md"
-                      >
-                        Ouvrir la console Firebase <ExternalLink size={12} />
-                      </a>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              </AlertDescription>
-            </Alert>
-          )}
+                    </div>
+
+                    <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
+                      <p className="font-semibold">3. Domaines Autorisés</p>
+                      <p>Firebase &gt; Auth &gt; Settings. Ajoutez :</p>
+                      <code className="bg-muted px-2 py-1 rounded block text-center">repo-lens.ai</code>
+                    </div>
+
+                    <a 
+                      href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1 text-primary underline font-bold py-2 bg-primary/5 rounded-md"
+                    >
+                      Ouvrir Firebase Console <ExternalLink size={12} />
+                    </a>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </AlertDescription>
+          </Alert>
 
           <div className="grid grid-cols-1 gap-4">
             <Button 
