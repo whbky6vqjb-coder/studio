@@ -10,11 +10,12 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Logo } from '@/components/Logo';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,7 +27,6 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  // L'URL de rappel spécifique à votre projet Firebase
   const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
 
   useEffect(() => {
@@ -109,42 +109,56 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 font-body">
-      <Card className="w-full max-w-md shadow-2xl border-border">
+      <Card className="w-full max-w-md shadow-2xl border-border bg-card/50 backdrop-blur-sm">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-6">
             <Logo size={64} className="text-primary" />
           </div>
           <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>
           <CardDescription>
-            Analysez votre code en un clic
+            Analyse intelligente de code pour experts
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {configError && (
-            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
+            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 animate-in fade-in slide-in-from-top-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="font-bold">Configuration Requise</AlertTitle>
+              <AlertTitle className="font-bold">Action Requise</AlertTitle>
               <AlertDescription className="text-xs mt-2 space-y-3">
                 <p>{configError.message}</p>
-                {configError.provider === "GitHub" && (
-                  <div className="bg-white/50 p-2 rounded border border-destructive/20 space-y-2">
-                    <p className="font-semibold">URL de rappel pour GitHub :</p>
-                    <div className="flex items-center gap-2">
-                      <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
-                        {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-                <a 
-                  href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-primary underline font-medium pt-1"
-                >
-                  Ouvrir la console Firebase <ExternalLink size={12} />
-                </a>
+                
+                <Accordion type="single" collapsible className="w-full">
+                  <AccordionItem value="steps" className="border-none">
+                    <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
+                      <div className="flex items-center gap-2">
+                        <Info size={12} /> Comment configurer ?
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="space-y-3 pt-2">
+                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
+                        <p className="font-semibold text-foreground">Étape 1 : URL de rappel GitHub</p>
+                        <div className="flex items-center gap-2">
+                          <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
+                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
+                            {copied ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
+                        <p className="font-semibold">Étape 2 : Code secret du client</p>
+                        <p>Sur GitHub, cliquez sur <strong>"Generate a new client secret"</strong>, copiez-le et collez-le dans Firebase.</p>
+                      </div>
+                      <a 
+                        href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1 text-primary underline font-bold py-2 bg-primary/5 rounded-md"
+                      >
+                        Ouvrir la console Firebase <ExternalLink size={12} />
+                      </a>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               </AlertDescription>
             </Alert>
           )}
@@ -179,7 +193,7 @@ export default function LoginPage() {
                 <span className="w-full border-t border-muted" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground font-medium">Ou essayez sans compte</span>
+                <span className="bg-card px-2 text-muted-foreground font-medium">Ou accès rapide</span>
               </div>
             </div>
 
@@ -189,15 +203,15 @@ export default function LoginPage() {
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
-              Accès Invité
+              Continuer en tant qu'invité
             </Button>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
           <p className="text-[10px] text-muted-foreground max-w-[250px]">
-            En continuant, vous acceptez nos conditions d'utilisation.
+            En utilisant RepoLens AI, vous acceptez nos conditions de service.
           </p>
-          <Link href="/" className="text-xs text-primary hover:underline font-medium">
+          <Link href="/" className="text-xs text-primary hover:underline font-bold">
             Retour à l'accueil
           </Link>
         </CardFooter>
