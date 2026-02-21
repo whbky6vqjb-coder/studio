@@ -10,10 +10,11 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Code2, Github, Loader2, AlertCircle } from 'lucide-react';
+import { Github, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Logo } from '@/components/Logo';
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -99,7 +100,7 @@ export default function LoginPage() {
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
             <div className="bg-primary text-primary-foreground p-3 rounded-2xl shadow-lg">
-              <Code2 size={32} />
+              <Logo size={32} />
             </div>
           </div>
           <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>

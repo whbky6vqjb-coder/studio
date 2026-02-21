@@ -6,6 +6,7 @@ import { Code2, LayoutDashboard, History, CreditCard, LogOut, Settings } from "l
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
+import { Logo } from "@/components/Logo"
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -34,7 +35,7 @@ export function Navigation() {
     <nav className="fixed left-0 top-0 h-full w-64 border-r bg-card p-4 hidden md:flex flex-col">
       <div className="flex items-center gap-2 mb-8 px-2">
         <div className="bg-primary text-primary-foreground p-1.5 rounded-lg">
-          <Code2 size={24} />
+          <Logo size={24} />
         </div>
         <span className="font-headline font-bold text-xl tracking-tight">repo-lens.ai</span>
       </div>

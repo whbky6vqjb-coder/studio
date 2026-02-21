@@ -1,9 +1,9 @@
-
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Code2, ShieldCheck, Zap, BarChart3, ArrowRight, Github } from "lucide-react"
+import { ShieldCheck, Zap, BarChart3, ArrowRight, Github } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { Logo } from "@/components/Logo"
 
 export default function LandingPage() {
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-bg")
@@ -15,7 +15,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="bg-primary text-primary-foreground p-1.5 rounded-lg">
-              <Code2 size={24} />
+              <Logo size={24} />
             </div>
             <span className="font-headline font-bold text-xl tracking-tight">repo-lens.ai</span>
           </div>
