@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -15,15 +14,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Code2, Github, Loader2 } from 'lucide-react';
+import { Code2, Github, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [configError, setConfigError] = useState<string | null>(null);
   
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -38,21 +39,25 @@ export default function LoginPage() {
 
   const handleError = (error: any, provider: string) => {
     console.error(`Auth error (${provider}):`, error);
-    let message = "Une erreur est survenue.";
+    let message = "An error occurred during authentication.";
     
     if (error.code === 'auth/operation-not-allowed') {
-      message = `La connexion via ${provider} n'est pas activée dans la console Firebase. Veuillez l'activer dans Authentication > Sign-in method.`;
+      const instruction = `The ${provider} sign-in method is not enabled in your Firebase Console. Please go to Authentication > Sign-in method and enable it.`;
+      setConfigError(instruction);
+      message = instruction;
     } else if (error.code === 'auth/popup-closed-by-user') {
-      message = "La fenêtre de connexion a été fermée.";
+      message = "The sign-in popup was closed before completion.";
     } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-      message = "Email ou mot de passe incorrect.";
+      message = "Invalid email or password.";
     } else if (error.code === 'auth/email-already-in-use') {
-      message = "Cet email est déjà utilisé.";
+      message = "This email is already registered.";
+    } else {
+      message = error.message || message;
     }
 
     toast({
       variant: "destructive",
-      title: "Erreur d'authentification",
+      title: "Authentication Error",
       description: message,
     });
     setIsSubmitting(false);
@@ -62,6 +67,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setConfigError(null);
     try {
       if (isSignUp) {
         await initiateEmailSignUp(auth, email, password);
@@ -69,13 +75,14 @@ export default function LoginPage() {
         await initiateEmailSignIn(auth, email, password);
       }
     } catch (error: any) {
-      handleError(error, "Email");
+      handleError(error, "Email/Password");
     }
   };
 
   const handleGoogleSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setConfigError(null);
     try {
       await initiateGoogleSignIn(auth);
     } catch (error: any) {
@@ -86,6 +93,7 @@ export default function LoginPage() {
   const handleGithubSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setConfigError(null);
     try {
       await initiateGithubSignIn(auth);
     } catch (error: any) {
@@ -96,10 +104,11 @@ export default function LoginPage() {
   const handleGuestSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setConfigError(null);
     try {
       await initiateAnonymousSignIn(auth);
     } catch (error: any) {
-      handleError(error, "Invité");
+      handleError(error, "Anonymous/Guest");
     }
   };
 
@@ -122,17 +131,27 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>
           <CardDescription>
-            {isSignUp ? 'Créez un compte pour auditer votre code' : 'Connectez-vous pour accéder à vos analyses'}
+            {isSignUp ? 'Create an account to audit your code' : 'Sign in to access your analyses'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {configError && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Configuration Required</AlertTitle>
+              <AlertDescription className="text-xs">
+                {configError}
+              </AlertDescription>
+            </Alert>
+          )}
+
           <form onSubmit={handleAuth} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="nom@exemple.com"
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -140,7 +159,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -151,7 +170,7 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full h-11 text-base font-semibold shadow-md" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="animate-spin h-5 w-5" /> : (isSignUp ? "S'inscrire" : "Se connecter")}
+              {isSubmitting ? <Loader2 className="animate-spin h-5 w-5" /> : (isSignUp ? "Sign Up" : "Sign In")}
             </Button>
           </form>
 
@@ -160,7 +179,7 @@ export default function LoginPage() {
               <span className="w-full border-t border-muted" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">Ou continuer avec</span>
+              <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
 
@@ -206,7 +225,7 @@ export default function LoginPage() {
                 onClick={handleGuestSignIn} 
                 disabled={isSubmitting}
               >
-                Accès Invité
+                Guest Access
               </Button>
             </div>
           </div>
@@ -216,10 +235,10 @@ export default function LoginPage() {
             onClick={() => setIsSignUp(!isSignUp)}
             className="text-sm text-primary font-medium hover:underline underline-offset-4"
           >
-            {isSignUp ? 'Déjà un compte ? Connectez-vous' : "Pas de compte ? Inscrivez-vous gratuitement"}
+            {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up Free"}
           </button>
           <Link href="/" className="text-xs text-muted-foreground hover:text-primary transition-colors">
-            Retour à l'accueil
+            Back to Home
           </Link>
         </CardFooter>
       </Card>
