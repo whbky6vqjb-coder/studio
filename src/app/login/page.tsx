@@ -136,7 +136,7 @@ export default function LoginPage() {
                     <AccordionContent className="space-y-3 pt-2">
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
                         <p className="font-semibold text-foreground">1. Vérifier l'ID Client</p>
-                        <p>Retournez sur GitHub > Developer Settings. L'ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
+                        <p>Retournez sur GitHub &gt; Developer Settings. L'ID Client doit être EXACTEMENT celui saisi dans Firebase (actuellement : <code>Ov23liXUTRItOjEevOjX</code>).</p>
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
                         <p className="font-semibold text-foreground">2. URL de rappel (Callback)</p>
