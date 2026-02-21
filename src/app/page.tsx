@@ -64,7 +64,7 @@ export default function LandingPage() {
                   priority
                 />
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-xl border animate-bounce [animation-duration:3000ms]">
+              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-xl border animate-bounce duration-300">
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="text-emerald-500 h-6 w-6" />
                   <div>

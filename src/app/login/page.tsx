@@ -128,7 +128,7 @@ export default function LoginPage() {
                       <p className="font-semibold text-foreground">1. Vérifier l&apos;ID Client</p>
                       <p>GitHub &gt; Developer Settings &gt; OAuth Apps. L&apos;ID doit être exactement :</p>
                       <code className="bg-muted px-2 py-1 rounded block text-center font-bold">Ov23liXUTRItOjEevOjX</code>
-                      <p className="text-[10px] italic">Vérifiez qu&apos;il n&apos;y a pas d&apos;espace caché dans Firebase.</p>
+                      <p className="text-[10px] italic text-center">Vérifiez l&apos;absence d&apos;espaces dans Firebase.</p>
                     </div>
                     
                     <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
@@ -145,7 +145,7 @@ export default function LoginPage() {
                     <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
                       <p className="font-semibold">3. Domaines Autorisés</p>
                       <p>Firebase &gt; Auth &gt; Settings &gt; Authorized domains. Ajoutez :</p>
-                      <code className="bg-muted px-2 py-1 rounded block text-center">repo-lens.ai</code>
+                      <code className="bg-muted px-2 py-1 rounded block text-center font-bold">repo-lens.ai</code>
                     </div>
 
                     <a 

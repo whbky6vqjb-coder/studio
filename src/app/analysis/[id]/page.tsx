@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase"
 import { collection, doc } from "firebase/firestore"
@@ -18,9 +17,7 @@ import {
   Share2,
   Loader2,
   Sparkles,
-  Search,
-  Zap,
-  Layout
+  Zap
 } from "lucide-react"
 import { ScoreMetric } from "@/components/ScoreMetric"
 import { Button } from "@/components/ui/button"
@@ -30,7 +27,12 @@ export default function AnalysisDetailPage() {
   const { id } = useParams()
   const { user } = useUser()
   const db = useFirestore()
+  const [mounted, setMounted] = useState(false)
   const [activeTab, setActiveTab] = useState("summary")
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const repoDocRef = useMemoFirebase(() => {
     if (!db || !user || !id) return null
@@ -47,7 +49,7 @@ export default function AnalysisDetailPage() {
 
   const report = reports && reports.length > 0 ? reports[0] : null
 
-  if (isRepoLoading || isReportsLoading) {
+  if (isRepoLoading || isReportsLoading || !mounted) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -133,7 +135,9 @@ export default function AnalysisDetailPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Quick Stats</CardTitle>
+                <CardHeader>
+                  <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Quick Stats</CardTitle>
+                </CardHeader>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b">
@@ -176,7 +180,7 @@ export default function AnalysisDetailPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                {report.architecturalPatterns}
+                {report.architectPatterns}
               </div>
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
                 <h4 className="text-primary font-bold mb-2 flex items-center gap-2"><Zap className="h-4 w-4" /> AI Performance Insight</h4>

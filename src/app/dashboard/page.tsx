@@ -8,14 +8,16 @@ import { Progress } from "@/components/ui/progress"
 import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2, AlertCircle } from "lucide-react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, limit } from "firebase/firestore"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser()
   const db = useFirestore()
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
     if (!isUserLoading && !user) {
       router.push('/login')
     }
@@ -36,7 +38,7 @@ export default function DashboardPage() {
   const availableCredits = 10;
   const totalCredits = 20;
 
-  if (isUserLoading) {
+  if (isUserLoading || !mounted) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
