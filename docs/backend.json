@@ -255,7 +255,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "github.com"
     ]
   },
   "firestore": {
