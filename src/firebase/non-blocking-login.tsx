@@ -8,31 +8,32 @@ import {
   signInWithPopup,
   GithubAuthProvider,
   GoogleAuthProvider,
+  UserCredential,
 } from 'firebase/auth';
 
 /** Initialise la connexion anonyme (Guest Access). */
-export function initiateAnonymousSignIn(authInstance: Auth): void {
-  signInAnonymously(authInstance);
+export async function initiateAnonymousSignIn(authInstance: Auth): Promise<UserCredential> {
+  return signInAnonymously(authInstance);
 }
 
 /** Initialise l'inscription par email/mot de passe. */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
-  createUserWithEmailAndPassword(authInstance, email, password);
+export async function initiateEmailSignUp(authInstance: Auth, email: string, password: string): Promise<UserCredential> {
+  return createUserWithEmailAndPassword(authInstance, email, password);
 }
 
 /** Initialise la connexion par email/mot de passe. */
-export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
-  signInWithEmailAndPassword(authInstance, email, password);
+export async function initiateEmailSignIn(authInstance: Auth, email: string, password: string): Promise<UserCredential> {
+  return signInWithEmailAndPassword(authInstance, email, password);
 }
 
 /** Initialise la connexion via GitHub. */
-export function initiateGithubSignIn(authInstance: Auth): void {
+export async function initiateGithubSignIn(authInstance: Auth): Promise<UserCredential> {
   const provider = new GithubAuthProvider();
-  signInWithPopup(authInstance, provider);
+  return signInWithPopup(authInstance, provider);
 }
 
 /** Initialise la connexion via Google. */
-export function initiateGoogleSignIn(authInstance: Auth): void {
+export async function initiateGoogleSignIn(authInstance: Auth): Promise<UserCredential> {
   const provider = new GoogleAuthProvider();
-  signInWithPopup(authInstance, provider);
+  return signInWithPopup(authInstance, provider);
 }

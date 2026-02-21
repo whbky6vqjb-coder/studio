@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Code2, Github, Loader2, Mail } from 'lucide-react';
+import { Code2, Github, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 
@@ -36,68 +36,70 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
+  const handleError = (error: any, provider: string) => {
+    console.error(`Auth error (${provider}):`, error);
+    let message = "Une erreur est survenue.";
+    
+    if (error.code === 'auth/operation-not-allowed') {
+      message = `La connexion via ${provider} n'est pas activée dans la console Firebase. Veuillez l'activer dans Authentication > Sign-in method.`;
+    } else if (error.code === 'auth/popup-closed-by-user') {
+      message = "La fenêtre de connexion a été fermée.";
+    } else if (error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+      message = "Email ou mot de passe incorrect.";
+    } else if (error.code === 'auth/email-already-in-use') {
+      message = "Cet email est déjà utilisé.";
+    }
+
+    toast({
+      variant: "destructive",
+      title: "Erreur d'authentification",
+      description: message,
+    });
+    setIsSubmitting(false);
+  };
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       if (isSignUp) {
-        initiateEmailSignUp(auth, email, password);
+        await initiateEmailSignUp(auth, email, password);
       } else {
-        initiateEmailSignIn(auth, email, password);
+        await initiateEmailSignIn(auth, email, password);
       }
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erreur d'authentification",
-        description: error.message || "Une erreur est survenue.",
-      });
-      setIsSubmitting(false);
+      handleError(error, "Email");
     }
   };
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      initiateGoogleSignIn(auth);
+      await initiateGoogleSignIn(auth);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erreur Google",
-        description: error.message,
-      });
-      setIsSubmitting(false);
+      handleError(error, "Google");
     }
   };
 
-  const handleGithubSignIn = () => {
+  const handleGithubSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      initiateGithubSignIn(auth);
+      await initiateGithubSignIn(auth);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erreur GitHub",
-        description: error.message,
-      });
-      setIsSubmitting(false);
+      handleError(error, "GitHub");
     }
   };
 
-  const handleGuestSignIn = () => {
+  const handleGuestSignIn = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      initiateAnonymousSignIn(auth);
+      await initiateAnonymousSignIn(auth);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erreur Invité",
-        description: error.message,
-      });
-      setIsSubmitting(false);
+      handleError(error, "Invité");
     }
   };
 
