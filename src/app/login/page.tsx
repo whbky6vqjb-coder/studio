@@ -27,6 +27,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  // URL de rappel exacte pour ce projet Firebase
   const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
 
   useEffect(() => {
@@ -51,9 +52,8 @@ export default function LoginPage() {
     if (error.code === 'auth/operation-not-allowed') {
       setConfigError({
         provider,
-        message: `Le fournisseur ${provider} n'est pas activé. Activez-le dans la console Firebase (Authentification > Sign-in method).`
+        message: `Le fournisseur ${provider} n'est pas activé ou mal configuré.`
       });
-      message = "Configuration requise dans la console Firebase.";
     } else if (error.code === 'auth/popup-closed-by-user') {
       message = "La fenêtre de connexion a été fermée.";
     }
@@ -84,6 +84,7 @@ export default function LoginPage() {
     try {
       await initiateGithubSignIn(auth);
     } catch (error: any) {
+      // Si une 404 survient sur GitHub, c'est souvent l'ID client qui est faux
       handleError(error, "GitHub");
     }
   };
@@ -123,20 +124,21 @@ export default function LoginPage() {
           {configError && (
             <Alert variant="destructive" className="bg-destructive/5 border-destructive/20 animate-in fade-in slide-in-from-top-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="font-bold">Action Requise</AlertTitle>
-              <AlertDescription className="text-xs mt-2 space-y-3">
-                <p>{configError.message}</p>
+              <AlertTitle className="font-bold">Problème de Configuration</AlertTitle>
+              <AlertDescription className="text-xs mt-2 space-y-4">
+                <p>Si vous voyez une <strong>erreur 404 sur GitHub</strong>, vérifiez les points suivants :</p>
                 
                 <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value="steps" className="border-none">
                     <AccordionTrigger className="py-2 text-[10px] hover:no-underline font-bold uppercase tracking-wider">
                       <div className="flex items-center gap-2">
-                        <Info size={12} /> Comment configurer ?
+                        <Info size={12} /> Guide de résolution
                       </div>
                     </AccordionTrigger>
                     <AccordionContent className="space-y-3 pt-2">
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-2">
-                        <p className="font-semibold text-foreground">Étape 1 : URL de rappel GitHub</p>
+                        <p className="font-semibold text-foreground">1. URL de rappel (Callback URL)</p>
+                        <p>Dans GitHub, ce champ doit être EXACTEMENT :</p>
                         <div className="flex items-center gap-2">
                           <code className="bg-muted px-2 py-1 rounded flex-1 truncate text-[10px]">{callbackUrl}</code>
                           <Button size="icon" variant="ghost" className="h-7 w-7" onClick={copyToClipboard}>
@@ -145,8 +147,12 @@ export default function LoginPage() {
                         </div>
                       </div>
                       <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
-                        <p className="font-semibold">Étape 2 : Code secret du client</p>
-                        <p>Sur GitHub, cliquez sur <strong>"Generate a new client secret"</strong>, copiez-le et collez-le dans Firebase.</p>
+                        <p className="font-semibold">2. ID Client & Secret</p>
+                        <p>Vérifiez qu'il n'y a pas d'espaces dans la console Firebase pour ces deux valeurs.</p>
+                      </div>
+                      <div className="bg-white/50 p-3 rounded border border-destructive/20 space-y-1 text-foreground">
+                        <p className="font-semibold">3. Domaines Autorisés</p>
+                        <p>Dans Firebase > Authentication > Settings, ajoutez <code>repo-lens.ai</code>.</p>
                       </div>
                       <a 
                         href="https://console.firebase.google.com/project/studio-2857833926-91d2d/authentication/providers" 
