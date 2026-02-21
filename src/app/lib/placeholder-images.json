@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Abstract technological background representing code analysis",
+      "imageUrl": "https://picsum.photos/seed/repo-lens-hero/1200/600",
+      "imageHint": "technology code"
+    },
+    {
+      "id": "feature-analysis",
+      "description": "Dashboard showing code metrics and graphs",
+      "imageUrl": "https://picsum.photos/seed/repo-analysis/600/400",
+      "imageHint": "dashboard metrics"
+    },
+    {
+      "id": "feature-security",
+      "description": "Security shield icon with code",
+      "imageUrl": "https://picsum.photos/seed/repo-security/600/400",
+      "imageHint": "security code"
+    }
+  ]
+}
