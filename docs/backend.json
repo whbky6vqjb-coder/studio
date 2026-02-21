@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -256,7 +257,8 @@
     "providers": [
       "password",
       "anonymous",
-      "github.com"
+      "github.com",
+      "google.com"
     ]
   },
   "firestore": {
@@ -341,7 +343,6 @@
           ]
         }
       }
-    ],
-    "reasoning": "This Firestore structure is designed to adhere strictly to the core design principles, emphasizing **Authorization Independence**, **Structural Segregation**, and **Path-Based Ownership** to ensure robust security, scalability, and debuggability. All user-specific data is nested under a user's document, following the pattern `/users/{userId}/<subcollection>/{documentId}`. This approach is fundamental for simplifying security rules and enabling efficient querying.\n\n**Authorization Independence via Denormalization:**\nEach subcollection document (e.g., `Repository`, `AnalysisReport`, `CreditTransaction`) includes the `userId` of its owner, and for deeply nested entities like `AnalysisReport`, it also includes the `repositoryId`. This critical denormalization strategy eliminates the need for `get()` calls in Firestore security rules to check parent document ownership or attributes. For example, to authorize access to an `AnalysisReport`, rules can directly compare `request.auth.uid` with `resource.data.userId` and the `{repositoryId}` in the path with `resource.data.repositoryId`. This makes authorization atomic, prevents cascading rule failures, and improves performance by avoiding extra document reads during authorization checks. It also allows for atomic creation of child documents without requiring the parent to exist first in all scenarios.\n\n**QAPs (Rules are not Filters) through Structural Segregation:**\nThe design inherently supports Queryable Access Patterns (QAPs) by leveraging structural segregation. All documents within a given collection or subcollection share the same security posture. For instance:\n*   `/users/{userId}/repositories`: Only the user identified by `{userId}` can access their repositories. A `list` operation on this path for `request.auth.uid` will naturally only return that user's repositories, and security rules will enforce that `request.auth.uid == userId` for any access.\n*   `/users/{userId}/repositories/{repositoryId}/analysisReports`: Similarly, `list` operations are scoped by both the user and the specific repository. Rules ensure that `request.auth.uid == resource.data.userId` and `resource.data.repositoryId == repositoryId` (from the path), ensuring that a user only sees reports for their own repositories.\nThis structural design means that the client application does not attempt to query for data it's not authorized to see and then rely on rules to filter it. Instead, the queries themselves are constrained by the user's identity, and rules serve purely as an enforcement layer for the expected access pattern."
+    ]
   }
 }

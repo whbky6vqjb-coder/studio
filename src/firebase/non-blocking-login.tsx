@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Auth,
@@ -6,6 +7,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   GithubAuthProvider,
+  GoogleAuthProvider,
 } from 'firebase/auth';
 
 /** Initialise la connexion anonyme (Guest Access). */
@@ -26,5 +28,11 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 /** Initialise la connexion via GitHub. */
 export function initiateGithubSignIn(authInstance: Auth): void {
   const provider = new GithubAuthProvider();
+  signInWithPopup(authInstance, provider);
+}
+
+/** Initialise la connexion via Google. */
+export function initiateGoogleSignIn(authInstance: Auth): void {
+  const provider = new GoogleAuthProvider();
   signInWithPopup(authInstance, provider);
 }
