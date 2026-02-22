@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link"
@@ -42,10 +43,14 @@ export default function DashboardPage() {
 
   const formatDate = (dateString: string) => {
     if (!mounted) return ""
-    return new Date(dateString).toLocaleDateString()
+    try {
+      return new Date(dateString).toLocaleDateString()
+    } catch (e) {
+      return "Date inconnue"
+    }
   }
 
-  if (isUserLoading || !mounted) {
+  if (!mounted || isUserLoading) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -60,11 +65,11 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-headline font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back, {user.displayName || user.email?.split('@')[0] || 'Developer'}.</p>
+          <p className="text-muted-foreground">Bon retour parmi nous, {user.displayName || user.email?.split('@')[0] || 'Développeur'}.</p>
         </div>
         <Button asChild className="shadow-lg">
           <Link href="/new-analysis">
-            <PlusCircle className="mr-2 h-4 w-4" /> New Repository Analysis
+            <PlusCircle className="mr-2 h-4 w-4" /> Nouvelle Analyse
           </Link>
         </Button>
       </div>
@@ -73,11 +78,11 @@ export default function DashboardPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Recent Analyses</CardTitle>
-              <CardDescription>Your latest repository audit reports.</CardDescription>
+              <CardTitle>Analyses Récentes</CardTitle>
+              <CardDescription>Vos derniers rapports d&apos;audit de code.</CardDescription>
             </div>
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/history">View All</Link>
+              <Link href="/history">Voir tout</Link>
             </Button>
           </CardHeader>
           <CardContent>
@@ -109,18 +114,18 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-4">
                         {repo.status === "COMPLETED" ? (
                           <div className="text-right hidden sm:block">
-                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Ready</p>
+                            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Prêt</p>
                             <CheckCircle2 size={18} className="text-emerald-500 ml-auto" />
                           </div>
                         ) : repo.status === "FAILED" ? (
                           <div className="flex items-center gap-2 text-destructive">
                              <AlertCircle size={18} />
-                             <span className="text-xs font-medium">Failed</span>
+                             <span className="text-xs font-medium">Échec</span>
                           </div>
                         ) : (
-                          <div className="animate-pulse flex items-center gap-2 text-muted-foreground">
+                          <div className="flex items-center gap-2 text-muted-foreground">
                             <div className="h-2 w-2 bg-primary rounded-full animate-ping" />
-                            <span className="text-xs font-medium">Processing...</span>
+                            <span className="text-xs font-medium">Analyse...</span>
                           </div>
                         )}
                         <ArrowRight size={18} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -132,9 +137,9 @@ export default function DashboardPage() {
             ) : (
               <div className="text-center py-12 border-2 border-dashed rounded-xl space-y-4">
                 <Code2 size={48} className="mx-auto text-muted-foreground opacity-20" />
-                <p className="text-muted-foreground font-medium">No analyses yet.</p>
+                <p className="text-muted-foreground font-medium">Aucune analyse pour le moment.</p>
                 <Button variant="outline" asChild>
-                  <Link href="/new-analysis">Start your first analysis</Link>
+                  <Link href="/new-analysis">Lancer votre premier audit</Link>
                 </Button>
               </div>
             )}
@@ -145,41 +150,37 @@ export default function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5" /> Credits
+                <CreditCard className="h-5 w-5" /> Crédits
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between text-sm mb-1">
-                <span className="text-muted-foreground">Available Credits</span>
+                <span className="text-muted-foreground">Disponibles</span>
                 <span className="font-bold">{availableCredits} / {totalCredits}</span>
               </div>
               <Progress value={(availableCredits / totalCredits) * 100} className="h-3" />
               <Button variant="outline" className="w-full mt-2 bg-white hover:bg-primary hover:text-primary-foreground transition-all" asChild>
-                <Link href="/billing">Buy More Credits</Link>
+                <Link href="/billing">Acheter des crédits</Link>
               </Button>
             </CardContent>
           </Card>
 
           <Card className="bg-primary text-primary-foreground overflow-hidden relative border-none shadow-xl">
             <CardHeader>
-              <CardTitle>Pro Plan Features</CardTitle>
-              <CardDescription className="text-primary-foreground/70">Unlock full security audits.</CardDescription>
+              <CardTitle>Fonctions Pro</CardTitle>
+              <CardDescription className="text-primary-foreground/70">Débloquez les audits de sécurité complets.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 size={16} />
-                <span>Unlimited Private Repos</span>
+                <span>Repos Privés Illimités</span>
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 size={16} />
-                <span>Advanced Security Scanning</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <CheckCircle2 size={16} />
-                <span>Team Collaboration</span>
+                <span>Analyse de Sécurité Avancée</span>
               </div>
               <Button className="w-full mt-4 bg-white text-primary hover:bg-white/90" asChild>
-                <Link href="/billing">Upgrade Now</Link>
+                <Link href="/billing">Passer Pro</Link>
               </Button>
             </CardContent>
           </Card>

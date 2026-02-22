@@ -11,16 +11,14 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ShieldCheck, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Logo } from '@/components/Logo';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
   
   const auth = useAuth();
@@ -28,25 +26,12 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const callbackUrl = "https://studio-2857833926-91d2d.firebaseapp.com/__/auth/handler";
-
   useEffect(() => {
     setMounted(true);
     if (user && !isUserLoading) {
       router.push('/dashboard');
     }
   }, [user, isUserLoading, router]);
-
-  const copyToClipboard = () => {
-    if (typeof navigator !== 'undefined') {
-      navigator.clipboard.writeText(callbackUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-      toast({
-        description: "URL de rappel copiée !",
-      });
-    }
-  };
 
   const handleError = (error: any, provider: string) => {
     console.error(`Auth error (${provider}):`, error);
@@ -96,7 +81,7 @@ export default function LoginPage() {
     }
   };
 
-  if (isUserLoading || !mounted) {
+  if (!mounted || isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -162,40 +147,20 @@ export default function LoginPage() {
           </div>
 
           <Accordion type="single" collapsible className="w-full border rounded-lg bg-muted/20">
-            <AccordionItem value="debug" className="border-none">
+            <AccordionItem value="help" className="border-none">
               <AccordionTrigger className="px-4 py-2 text-xs font-semibold hover:no-underline">
                 <div className="flex items-center gap-2">
                   <HelpCircle size={14} className="text-muted-foreground" />
-                  <span>Résoudre l&apos;erreur 404 GitHub</span>
+                  <span>Besoin d&apos;aide ?</span>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4 space-y-4">
-                <Alert variant="destructive" className="bg-white border-destructive/20 mt-2">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle className="text-xs font-bold underline">Vérifications Obligatoires</AlertTitle>
-                  <AlertDescription className="text-[10px] space-y-3 mt-1">
-                    <div className="space-y-2">
-                      <div className="bg-muted p-2 rounded border-l-2 border-primary">
-                        <p className="font-bold">1. OAuth App uniquement</p>
-                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot; dans GitHub &gt; Developer Settings.</p>
-                      </div>
-                      <div className="bg-muted p-2 rounded">
-                        <p className="font-bold">2. ID Client exact</p>
-                        <code className="block mt-1 font-mono text-[10px] bg-white p-1 rounded select-all">Ov23liXUTRItOjEevOjX</code>
-                        <p className="mt-1">Assurez-vous qu&apos;aucun espace n&apos;est présent dans votre configuration Firebase.</p>
-                      </div>
-                      <div className="bg-muted p-2 rounded">
-                        <p className="font-bold">3. Callback URL</p>
-                        <div className="flex items-center gap-1 mt-1">
-                          <code className="flex-1 font-mono text-[9px] truncate">{callbackUrl}</code>
-                          <Button size="icon" variant="ghost" className="h-6 w-6" onClick={copyToClipboard}>
-                            {copied ? <Check size={12} className="text-green-600" /> : <Copy size={12} />}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </AlertDescription>
-                </Alert>
+              <AccordionContent className="px-4 pb-4 space-y-2 text-[11px]">
+                <p>Si GitHub affiche une erreur 404 :</p>
+                <ul className="list-disc pl-4 space-y-1">
+                  <li>Vérifiez que votre <b>ID Client</b> dans Firebase est exact.</li>
+                  <li>Assurez-vous d&apos;utiliser une <b>OAuth App</b> et non une GitHub App.</li>
+                  <li>L&apos;URL de rappel doit être configurée dans GitHub.</li>
+                </ul>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
