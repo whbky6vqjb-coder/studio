@@ -1,3 +1,4 @@
+
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -62,9 +63,9 @@ export default function LandingPage() {
                   height={600}
                   className="object-cover"
                   priority
+                  data-ai-hint={heroImage?.imageHint || "code architecture"}
                 />
               </div>
-              {/* Animation bounce supprimée car gênante */}
               <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-xl border">
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="text-emerald-500 h-6 w-6" />

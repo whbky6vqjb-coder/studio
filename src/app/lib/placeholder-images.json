@@ -3,19 +3,19 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Abstract technological background representing code analysis",
-      "imageUrl": "https://picsum.photos/seed/repo-lens-hero/1200/600",
-      "imageHint": "technology code"
+      "description": "Représentation visuelle d'une architecture de code complexe",
+      "imageUrl": "https://picsum.photos/seed/code-viz-77/1200/600",
+      "imageHint": "code architecture"
     },
     {
       "id": "feature-analysis",
-      "description": "Dashboard showing code metrics and graphs",
+      "description": "Tableau de bord montrant des métriques de code",
       "imageUrl": "https://picsum.photos/seed/repo-analysis/600/400",
       "imageHint": "dashboard metrics"
     },
     {
       "id": "feature-security",
-      "description": "Security shield icon with code",
+      "description": "Icône de bouclier de sécurité avec du code",
       "imageUrl": "https://picsum.photos/seed/repo-security/600/400",
       "imageHint": "security code"
     }

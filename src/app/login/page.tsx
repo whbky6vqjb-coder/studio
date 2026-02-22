@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -176,7 +177,7 @@ export default function LoginPage() {
                     <div className="space-y-2">
                       <div className="bg-muted p-2 rounded border-l-2 border-primary">
                         <p className="font-bold">1. OAuth App uniquement</p>
-                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot; dans vos paramètres développeur.</p>
+                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot; dans GitHub &gt; Developer Settings.</p>
                       </div>
                       <div className="bg-muted p-2 rounded">
                         <p className="font-bold">2. ID Client exact</p>
