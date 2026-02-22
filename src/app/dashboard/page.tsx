@@ -40,6 +40,11 @@ export default function DashboardPage() {
   const availableCredits = 10;
   const totalCredits = 20;
 
+  const formatDate = (dateString: string) => {
+    if (!mounted) return ""
+    return new Date(dateString).toLocaleDateString()
+  }
+
   if (isUserLoading || !mounted) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
@@ -95,7 +100,7 @@ export default function DashboardPage() {
                           <p className="font-bold text-sm lg:text-base">{repo.name}</p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                             <Clock size={12} />
-                            <span>{new Date(repo.submittedAt).toLocaleDateString()}</span>
+                            <span>{formatDate(repo.submittedAt)}</span>
                             <span className="h-1 w-1 bg-muted-foreground rounded-full" />
                             <span className="capitalize">{repo.status.toLowerCase()}</span>
                           </div>

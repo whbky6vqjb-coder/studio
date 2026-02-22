@@ -27,6 +27,16 @@ export default function HistoryPage() {
 
   const { data: repositories, isLoading } = useCollection(historyQuery)
 
+  const formatDate = (dateString: string) => {
+    if (!mounted) return ""
+    return new Date(dateString).toLocaleDateString()
+  }
+
+  const formatTime = (dateString: string) => {
+    if (!mounted) return ""
+    return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
+
   if (!mounted) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
@@ -65,8 +75,8 @@ export default function HistoryPage() {
                       <div>
                         <h3 className="font-bold">{repo.name}</h3>
                         <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                          <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(repo.submittedAt).toLocaleDateString()}</span>
-                          <span className="flex items-center gap-1"><Clock size={12} /> {new Date(repo.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          <span className="flex items-center gap-1"><Calendar size={12} /> {formatDate(repo.submittedAt)}</span>
+                          <span className="flex items-center gap-1"><Clock size={12} /> {formatTime(repo.submittedAt)}</span>
                         </div>
                       </div>
                     </div>

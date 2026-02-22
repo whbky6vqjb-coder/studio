@@ -10,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck, HelpCircle, Info } from 'lucide-react';
+import { Github, Loader2, AlertCircle, ExternalLink, Copy, Check, ShieldCheck, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -51,8 +51,8 @@ export default function LoginPage() {
     console.error(`Auth error (${provider}):`, error);
     let message = "Une erreur est survenue lors de l'authentification.";
     
-    if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
-      message = `La connexion via ${provider} n'est pas encore activée dans votre console Firebase. Vérifiez que l'ID et le Secret sont bien enregistrés.`;
+    if (error.code === 'auth/operation-not-allowed') {
+      message = `La connexion via ${provider} n'est pas encore activée dans votre console Firebase.`;
     } else if (error.code === 'auth/popup-closed-by-user') {
       message = "La fenêtre de connexion a été fermée.";
     }
@@ -119,7 +119,7 @@ export default function LoginPage() {
           <div className="grid grid-cols-1 gap-4">
             <Button 
               variant="outline" 
-              className="h-12 bg-white hover:bg-accent border-input text-base font-medium shadow-sm transition-all hover:translate-y-[-1px]" 
+              className="h-12 bg-white hover:bg-accent border-input text-base font-medium shadow-sm transition-all" 
               onClick={handleGoogleSignIn} 
               disabled={isSubmitting}
             >
@@ -134,7 +134,7 @@ export default function LoginPage() {
             
             <Button 
               variant="outline" 
-              className="h-12 bg-white hover:bg-accent border-input text-base font-medium shadow-sm transition-all hover:translate-y-[-1px]" 
+              className="h-12 bg-white hover:bg-accent border-input text-base font-medium shadow-sm transition-all" 
               onClick={handleGithubSignIn} 
               disabled={isSubmitting}
             >
@@ -152,7 +152,7 @@ export default function LoginPage() {
 
             <Button 
               variant="ghost" 
-              className="h-12 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all font-medium border border-transparent hover:border-primary/20" 
+              className="h-12 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all font-medium" 
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
@@ -171,21 +171,20 @@ export default function LoginPage() {
               <AccordionContent className="px-4 pb-4 space-y-4">
                 <Alert variant="destructive" className="bg-white border-destructive/20 mt-2">
                   <AlertCircle className="h-4 w-4" />
-                  <AlertTitle className="text-xs font-bold underline">URGENT : Vérifiez le type d&apos;application</AlertTitle>
+                  <AlertTitle className="text-xs font-bold underline">Vérifications Obligatoires</AlertTitle>
                   <AlertDescription className="text-[10px] space-y-3 mt-1">
-                    <p className="font-bold text-destructive">Une 404 sur GitHub signifie que l&apos;ID Client est inconnu.</p>
                     <div className="space-y-2">
                       <div className="bg-muted p-2 rounded border-l-2 border-primary">
-                        <p className="font-bold">1. OAuth App vs GitHub App</p>
-                        <p className="mt-1">Sur GitHub, allez bien dans <strong>OAuth Apps</strong> et NON dans GitHub Apps. Firebase ne supporte que les OAuth Apps.</p>
+                        <p className="font-bold">1. OAuth App uniquement</p>
+                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot;.</p>
                       </div>
                       <div className="bg-muted p-2 rounded">
-                        <p className="font-bold">2. Vérifiez l&apos;ID Client</p>
+                        <p className="font-bold">2. ID Client exact</p>
                         <code className="block mt-1 font-mono text-[10px] bg-white p-1 rounded select-all">Ov23liXUTRItOjEevOjX</code>
-                        <p className="mt-1">Vérifiez qu&apos;il n&apos;y a aucun espace dans la console Firebase.</p>
+                        <p className="mt-1">Aucun espace ne doit être présent dans Firebase.</p>
                       </div>
                       <div className="bg-muted p-2 rounded">
-                        <p className="font-bold">3. Callback URL exacte</p>
+                        <p className="font-bold">3. Callback URL</p>
                         <div className="flex items-center gap-1 mt-1">
                           <code className="flex-1 font-mono text-[9px] truncate">{callbackUrl}</code>
                           <Button size="icon" variant="ghost" className="h-6 w-6" onClick={copyToClipboard}>
@@ -194,16 +193,6 @@ export default function LoginPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-col gap-2 mt-2">
-                      <a 
-                        href="https://github.com/settings/developers" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1 bg-primary text-white p-2 rounded text-[10px] font-bold"
-                      >
-                        Ouvrir GitHub Developer Settings <ExternalLink size={10} />
-                      </a>
-                    </div>
                   </AlertDescription>
                 </Alert>
               </AccordionContent>
@@ -211,9 +200,6 @@ export default function LoginPage() {
           </Accordion>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
-          <p className="text-[10px] text-muted-foreground max-w-[250px]">
-            En utilisant RepoLens AI, vous acceptez nos conditions de service et notre politique de confidentialité.
-          </p>
           <Link href="/" className="text-xs text-primary hover:underline font-bold">
             Retour à l&apos;accueil
           </Link>

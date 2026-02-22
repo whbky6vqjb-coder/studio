@@ -49,6 +49,11 @@ export default function AnalysisDetailPage() {
 
   const report = reports && reports.length > 0 ? reports[0] : null
 
+  const formatCompletedDate = (dateString: string) => {
+    if (!mounted) return ""
+    return new Date(dateString).toLocaleDateString()
+  }
+
   if (isRepoLoading || isReportsLoading || !mounted) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
@@ -96,7 +101,7 @@ export default function AnalysisDetailPage() {
               <h1 className="text-3xl font-headline font-bold">{repository.name}</h1>
               <Badge variant="secondary">Analysis Complete</Badge>
             </div>
-            <p className="text-muted-foreground text-sm">Completed on {new Date(report.generatedAt).toLocaleDateString()}</p>
+            <p className="text-muted-foreground text-sm">Completed on {formatCompletedDate(report.generatedAt)}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -135,9 +140,7 @@ export default function AnalysisDetailPage() {
 
             <Card>
               <CardHeader>
-                <CardHeader>
-                  <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Quick Stats</CardTitle>
-                </CardHeader>
+                <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Quick Stats</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b">
