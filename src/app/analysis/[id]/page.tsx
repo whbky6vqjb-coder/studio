@@ -77,7 +77,7 @@ export default function AnalysisDetailPage() {
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-bold">AI is Analyzing Your Code</h2>
-          <p className="text-muted-foreground max-w-sm">We're mapping architectural patterns and identifying security risks. This usually takes 30-60 seconds.</p>
+          <p className="text-muted-foreground max-w-sm">We&apos;re mapping architectural patterns and identifying security risks. This usually takes 30-60 seconds.</p>
         </div>
         <Button variant="outline" asChild><Link href="/dashboard">Check Back Later</Link></Button>
       </div>
@@ -180,7 +180,7 @@ export default function AnalysisDetailPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                {report.architectPatterns}
+                {report.architecturalPatterns}
               </div>
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
                 <h4 className="text-primary font-bold mb-2 flex items-center gap-2"><Zap className="h-4 w-4" /> AI Performance Insight</h4>

@@ -27,7 +27,13 @@ export default function HistoryPage() {
 
   const { data: repositories, isLoading } = useCollection(historyQuery)
 
-  if (!mounted) return null
+  if (!mounted) {
+    return (
+      <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
