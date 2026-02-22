@@ -176,12 +176,12 @@ export default function LoginPage() {
                     <div className="space-y-2">
                       <div className="bg-muted p-2 rounded border-l-2 border-primary">
                         <p className="font-bold">1. OAuth App uniquement</p>
-                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot;.</p>
+                        <p className="mt-1">Vérifiez que vous avez créé une &quot;OAuth App&quot; et non une &quot;GitHub App&quot; dans vos paramètres développeur.</p>
                       </div>
                       <div className="bg-muted p-2 rounded">
                         <p className="font-bold">2. ID Client exact</p>
                         <code className="block mt-1 font-mono text-[10px] bg-white p-1 rounded select-all">Ov23liXUTRItOjEevOjX</code>
-                        <p className="mt-1">Aucun espace ne doit être présent dans Firebase.</p>
+                        <p className="mt-1">Assurez-vous qu&apos;aucun espace n&apos;est présent dans votre configuration Firebase.</p>
                       </div>
                       <div className="bg-muted p-2 rounded">
                         <p className="font-bold">3. Callback URL</p>
