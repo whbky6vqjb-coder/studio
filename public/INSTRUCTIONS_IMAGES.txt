@@ -1,0 +1,5 @@
+DÉPOSEZ VOS IMAGES ICI.
+
+Pour utiliser une image de votre ordinateur dans l'application :
+1. Glissez-déposez votre fichier (ex: photo.png) dans ce dossier "public".
+2. Dans le fichier src/app/lib/placeholder-images.json, utilisez le chemin "/photo.png".
