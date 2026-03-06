@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, FolderOpen, Loader2, Sparkles, ShieldAlert, ShieldCheck, Lock, Globe } from "lucide-react"
+import { Github, FolderOpen, Loader2, Sparkles, ShieldAlert, ShieldCheck, Lock, Globe, AlertCircle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
+import Link from "next/link"
 
 export default function NewAnalysisPage() {
   const { user } = useUser()
@@ -30,6 +31,9 @@ export default function NewAnalysisPage() {
   const [folderFiles, setFolderFiles] = useState<{name: string, content: string}[]>([])
   
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Vérifie si l'utilisateur est connecté via GitHub
+  const isGitHubConnected = user?.providerData.some(p => p.providerId === 'github.com')
 
   useEffect(() => {
     async function checkIpStatus() {
@@ -287,32 +291,49 @@ export default function NewAnalysisPage() {
             </TabsContent>
 
             <TabsContent value="private">
-              <form onSubmit={handleAnalyze} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="repo-url-private">URL du Repository Privé</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      id="repo-url-private" 
-                      placeholder="https://github.com/utilisateur/repo-prive" 
-                      className="pl-10 h-12"
-                      value={repoUrl}
-                      onChange={(e) => setRepoUrl(e.target.value)}
-                      required={folderFiles.length === 0}
-                    />
+              {isGitHubConnected ? (
+                <form onSubmit={handleAnalyze} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="repo-url-private">URL du Repository Privé</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input 
+                        id="repo-url-private" 
+                        placeholder="https://github.com/utilisateur/repo-prive" 
+                        className="pl-10 h-12"
+                        value={repoUrl}
+                        onChange={(e) => setRepoUrl(e.target.value)}
+                        required={folderFiles.length === 0}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      L'accès est autorisé via votre compte GitHub connecté.
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Note : Assurez-vous d'avoir connecté votre compte GitHub dans les paramètres pour accéder à ce dépôt.
-                  </p>
+                  <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
+                    {loading ? (
+                      <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Vérification accès...</>
+                    ) : (
+                      <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit Privé</>
+                    )}
+                  </Button>
+                </form>
+              ) : (
+                <div className="text-center py-10 space-y-4 border rounded-xl bg-muted/20">
+                  <div className="flex justify-center">
+                    <AlertCircle className="h-12 w-12 text-amber-500" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-lg">Connexion GitHub requise</h3>
+                    <p className="text-muted-foreground max-w-sm mx-auto">
+                      Pour analyser vos dépôts privés, vous devez impérativement connecter votre compte GitHub.
+                    </p>
+                  </div>
+                  <Button asChild variant="outline">
+                    <Link href="/settings">Aller aux paramètres de connexion</Link>
+                  </Button>
                 </div>
-                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
-                  {loading ? (
-                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Vérification accès...</>
-                  ) : (
-                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit Privé</>
-                  )}
-                </Button>
-              </form>
+              )}
             </TabsContent>
 
             <TabsContent value="folder">
