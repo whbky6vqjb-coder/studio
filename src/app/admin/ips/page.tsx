@@ -7,7 +7,7 @@ import { collection, query, limit } from "firebase/firestore"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, ShieldCheck, Globe, Search } from "lucide-react"
+import { Loader2, ShieldCheck, Globe, Search, Mail, Github, LogIn } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 export default function AdminIpsPage() {
@@ -22,7 +22,6 @@ export default function AdminIpsPage() {
 
   const ipsQuery = useMemoFirebase(() => {
     if (!db || !user) return null
-    // Requête simple sans orderBy pour éviter tout délai d'indexation initial
     return query(collection(db, 'ipUsage'), limit(100))
   }, [db, user])
 
@@ -30,8 +29,34 @@ export default function AdminIpsPage() {
 
   const filteredIps = ips?.filter(item => 
     item.ip.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    item.firstUid.toLowerCase().includes(searchTerm.toLowerCase())
+    item.firstUid.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (item.provider || "").toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  const getProviderIcon = (provider: string) => {
+    switch (provider) {
+      case 'google.com':
+        return <span className="text-blue-500 font-bold">G</span>
+      case 'github.com':
+        return <Github className="h-3 w-3" />
+      case 'password':
+        return <Mail className="h-3 w-3" />
+      case 'anonymous':
+        return <LogIn className="h-3 w-3 opacity-50" />
+      default:
+        return <LogIn className="h-3 w-3" />
+    }
+  }
+
+  const getProviderLabel = (provider: string) => {
+    switch (provider) {
+      case 'google.com': return 'Google'
+      case 'github.com': return 'GitHub'
+      case 'password': return 'Email'
+      case 'anonymous': return 'Invité'
+      default: return provider || 'Inconnu'
+    }
+  }
 
   if (!mounted || isUserLoading) {
     return (
@@ -51,7 +76,7 @@ export default function AdminIpsPage() {
         <div className="relative w-full md:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
-            placeholder="Rechercher une IP ou un UID..." 
+            placeholder="Rechercher IP, UID ou Méthode..." 
             className="pl-10"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -76,9 +101,10 @@ export default function AdminIpsPage() {
                 <TableHeader>
                   <TableRow className="bg-muted/50">
                     <TableHead>Adresse IP</TableHead>
-                    <TableHead>Premier Utilisateur (UID)</TableHead>
+                    <TableHead>Méthode</TableHead>
+                    <TableHead>UID</TableHead>
                     <TableHead>Date d&apos;enregistrement</TableHead>
-                    <TableHead>Statut du quota</TableHead>
+                    <TableHead>Statut</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -86,6 +112,12 @@ export default function AdminIpsPage() {
                     <TableRow key={ipEntry.id} className="hover:bg-muted/30">
                       <TableCell className="font-mono text-sm font-semibold">
                         {ipEntry.ip.replace(/_/g, '.')}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="gap-1.5 font-medium">
+                          {getProviderIcon(ipEntry.provider)}
+                          {getProviderLabel(ipEntry.provider)}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground font-mono">
                         {ipEntry.firstUid}
@@ -107,7 +139,6 @@ export default function AdminIpsPage() {
             <div className="text-center py-20 border-2 border-dashed rounded-xl space-y-3">
               <Globe className="h-12 w-12 mx-auto text-muted-foreground opacity-20" />
               <p className="text-muted-foreground font-medium">Aucune donnée d&apos;IP trouvée pour le moment.</p>
-              <p className="text-xs text-muted-foreground">L&apos;IP est enregistrée dès qu&apos;un utilisateur accède au Dashboard.</p>
             </div>
           )}
         </CardContent>

@@ -38,10 +38,14 @@ export default function DashboardPage() {
         const ipRef = doc(db, 'ipUsage', sanitizedIp)
         const ipSnap = await getDoc(ipRef)
         
+        // Détecter le provider
+        const providerId = user.isAnonymous ? 'anonymous' : (user.providerData[0]?.providerId || 'unknown')
+
         if (!ipSnap.exists()) {
           await setDoc(ipRef, {
             ip: sanitizedIp,
             firstUid: user.uid,
+            provider: providerId,
             createdAt: new Date().toISOString()
           })
         }

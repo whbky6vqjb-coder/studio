@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -74,10 +75,13 @@ export default function NewAnalysisPage() {
       const ipRef = doc(db, 'ipUsage', sanitizedIp)
       const ipSnap = await getDoc(ipRef)
       
+      const providerId = user.isAnonymous ? 'anonymous' : (user.providerData[0]?.providerId || 'unknown')
+
       if (!ipSnap.exists()) {
         await setDoc(ipRef, {
           ip: sanitizedIp,
           firstUid: user.uid,
+          provider: providerId,
           createdAt: new Date().toISOString()
         })
       }

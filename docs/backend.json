@@ -61,12 +61,16 @@
           "type": "string",
           "description": "Le premier UID associé à cette IP."
         },
+        "provider": {
+          "type": "string",
+          "description": "La méthode de connexion utilisée (google, github, password, anonymous)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
         }
       },
-      "required": ["ip", "firstUid", "createdAt"]
+      "required": ["ip", "firstUid", "createdAt", "provider"]
     }
   },
   "auth": {
