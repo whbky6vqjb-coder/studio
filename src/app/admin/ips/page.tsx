@@ -1,18 +1,21 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, limit } from "firebase/firestore"
+import { collection, query, limit, doc } from "firebase/firestore"
+import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, ShieldCheck, Globe, Search, Mail, Github, LogIn } from "lucide-react"
+import { Loader2, ShieldCheck, Globe, Search, Mail, Github, LogIn, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { useToast } from "@/hooks/use-toast"
 
 export default function AdminIpsPage() {
   const { user, isUserLoading } = useUser()
   const db = useFirestore()
+  const { toast } = useToast()
   const [mounted, setMounted] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -32,6 +35,18 @@ export default function AdminIpsPage() {
     item.firstUid.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (item.provider || "").toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  const handleDeleteIp = (ipId: string) => {
+    if (!db) return
+    if (confirm(`Voulez-vous vraiment supprimer l'enregistrement pour l'IP ${ipId.replace(/_/g, '.')} ? Cela réinitialisera son quota gratuit.`)) {
+      const ipRef = doc(db, 'ipUsage', ipId)
+      deleteDocumentNonBlocking(ipRef)
+      toast({
+        title: "IP supprimée",
+        description: "L'enregistrement d'IP a été retiré avec succès."
+      })
+    }
+  }
 
   const getProviderIcon = (provider: string) => {
     switch (provider) {
@@ -105,6 +120,7 @@ export default function AdminIpsPage() {
                     <TableHead>UID</TableHead>
                     <TableHead>Date d&apos;enregistrement</TableHead>
                     <TableHead>Statut</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -129,6 +145,16 @@ export default function AdminIpsPage() {
                         <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
                           <ShieldCheck className="mr-1 h-3 w-3" /> Quota Consommé
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => handleDeleteIp(ipEntry.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
