@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Code2, LayoutDashboard, History, CreditCard, LogOut, Settings } from "lucide-react"
+import { Code2, LayoutDashboard, History, CreditCard, LogOut, Settings, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
@@ -13,6 +14,7 @@ const navItems = [
   { label: "Nouvelle Analyse", href: "/new-analysis", icon: Code2 },
   { label: "Historique", href: "/history", icon: History },
   { label: "Facturation", href: "/billing", icon: CreditCard },
+  { label: "Admin IP", href: "/admin/ips", icon: ShieldAlert },
 ]
 
 export function Navigation() {

@@ -33,9 +33,9 @@ service cloud.firestore {
     }
 
     match /ipUsage/{ip} {
-      // Allows users to check if their IP is already in use
-      allow get: if isSignedIn();
-      // Allows recording a new IP usage if it doesn't exist yet
+      // Autorise la lecture et le listage pour les admins (ici tous les connectés pour le prototype)
+      allow get, list: if isSignedIn();
+      // Autorise l'enregistrement d'une nouvelle IP
       allow create: if isSignedIn() && request.resource.data.firstUid == request.auth.uid;
     }
   }
