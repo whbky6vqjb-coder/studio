@@ -5,38 +5,38 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user account in the system, managing their profile, credits, and linking to their submitted repositories and reports.",
+      "description": "Représente un compte utilisateur dans le système, gérant son profil, ses crédits et ses dépôts soumis.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the User entity."
+          "description": "Identifiant unique de l'entité Utilisateur."
         },
         "email": {
           "type": "string",
-          "description": "The user's email address, used for identification (not authentication credentials).",
+          "description": "L'adresse email de l'utilisateur.",
           "format": "email"
         },
         "name": {
           "type": "string",
-          "description": "The display name of the user."
+          "description": "Le nom d'affichage de l'utilisateur."
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the user account was created.",
+          "description": "Horodatage de création du compte.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the user account was last updated.",
+          "description": "Horodatage de la dernière mise à jour.",
           "format": "date-time"
         },
         "credits": {
           "type": "number",
-          "description": "The current credit balance available to the user for analyses."
+          "description": "Le solde actuel de crédits de l'utilisateur."
         },
         "hasPaid": {
           "type": "boolean",
-          "description": "Indicates if the user has ever made a purchase, overriding IP-based free tier blocks."
+          "description": "Indique si l'utilisateur a déjà effectué un achat."
         }
       },
       "required": [
@@ -51,15 +51,15 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "IpUsage",
       "type": "object",
-      "description": "Tracks IP addresses that have utilized the free tier to prevent abuse.",
+      "description": "Suivi des adresses IP ayant utilisé l'offre gratuite.",
       "properties": {
         "ip": {
           "type": "string",
-          "description": "The hashed or obscured public IP address (for privacy) or full IP string."
+          "description": "L'adresse IP publique (sanitizée)."
         },
         "firstUid": {
           "type": "string",
-          "description": "The first UID associated with this IP for a free analysis."
+          "description": "Le premier UID associé à cette IP."
         },
         "createdAt": {
           "type": "string",
@@ -67,52 +67,14 @@
         }
       },
       "required": ["ip", "firstUid", "createdAt"]
-    },
-    "Repository": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Repository",
-      "type": "object",
-      "description": "Stores details about a code repository submitted by a user for AI analysis.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Repository entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User who submitted this repository."
-        },
-        "name": {
-          "type": "string",
-          "description": "A user-friendly name for the submitted repository."
-        },
-        "sourceUrl": {
-          "type": "string",
-          "description": "The URL of the source repository.",
-          "format": "uri"
-        },
-        "submissionType": {
-          "type": "string",
-          "description": "Indicates how the repository was submitted (e.g., 'GITHUB_URL', 'ZIP_UPLOAD')."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current processing status."
-        },
-        "submittedAt": {
-          "type": "string",
-          "description": "Timestamp when the repository was submitted.",
-          "format": "date-time"
-        }
-      },
-      "required": ["id", "userId", "name", "submissionType", "status", "submittedAt"]
     }
   },
   "auth": {
     "providers": [
       "anonymous",
       "github.com",
-      "google.com"
+      "google.com",
+      "password"
     ]
   },
   "firestore": {
@@ -124,7 +86,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Root collection for user profiles."
+          "description": "Collection racine pour les profils utilisateurs."
         }
       },
       {
@@ -134,7 +96,7 @@
           "schema": {
             "$ref": "#/backend/entities/IpUsage"
           },
-          "description": "Global collection mapping IP addresses to the first UID that used them for a free audit."
+          "description": "Collection globale mappant les IP au premier utilisateur gratuit."
         }
       }
     ]
