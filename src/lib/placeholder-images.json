@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Image principale d'accueil. Placez votre fichier dans 'public/hero.png'",
+      "imageUrl": "/hero.png",
+      "imageHint": "code analysis"
+    },
+    {
+      "id": "feature-analysis",
+      "description": "Tableau de bord montrant des métriques de code",
+      "imageUrl": "https://picsum.photos/seed/repo-metrics-v2/600/400",
+      "imageHint": "data dashboard"
+    },
+    {
+      "id": "feature-security",
+      "description": "Icône de bouclier de sécurité avec du code",
+      "imageUrl": "https://picsum.photos/seed/security-lock-code/600/400",
+      "imageHint": "cyber security"
+    }
+  ]
 }

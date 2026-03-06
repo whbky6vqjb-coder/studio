@@ -1,3 +1,4 @@
+
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -60,13 +61,14 @@ export default function LandingPage() {
             <div className="relative animate-in fade-in zoom-in duration-1000">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white p-4 border border-muted/20">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-code-analysis/1200/800"} 
+                  src={heroImage?.imageUrl || "/hero.png"} 
                   alt="Analyse de Code Repo-lens.com" 
                   width={800} 
                   height={600}
                   className="object-contain w-full h-auto rounded-lg"
                   priority
-                  data-ai-hint={heroImage?.imageHint || "code magnifying"}
+                  unoptimized={heroImage?.imageUrl?.startsWith('/')}
+                  data-ai-hint={heroImage?.imageHint || "code analysis"}
                 />
               </div>
             </div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -19,7 +20,7 @@ export function Logo({ className, size = 32 }: LogoProps) {
         xmlns="http://www.w3.org/2000/svg"
         className="text-current"
       >
-        {/* Hexagonal Frame - Represents Engineering & Structure */}
+        {/* Hexagonal Frame */}
         <path 
           d="M20 2L36 11V29L20 38L4 29V11L20 2Z" 
           stroke="currentColor" 
@@ -48,7 +49,6 @@ export function Logo({ className, size = 32 }: LogoProps) {
             r="4" 
             fill="currentColor" 
           />
-          {/* Scanning Beam effect */}
           <path 
             d="M22 24H34M28 18V30" 
             stroke="currentColor" 
