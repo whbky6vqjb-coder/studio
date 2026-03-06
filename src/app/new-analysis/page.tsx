@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, FolderOpen, Loader2, Sparkles, ShieldAlert, ShieldCheck } from "lucide-react"
+import { Github, FolderOpen, Loader2, Sparkles, ShieldAlert, ShieldCheck, Lock, Globe } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
 
@@ -247,25 +247,54 @@ export default function NewAnalysisPage() {
             />
           </div>
 
-          <Tabs defaultValue="url" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="url" className="flex items-center gap-2">
-                <Github size={16} /> GitHub (Public/Privé)
+          <Tabs defaultValue="public" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-8">
+              <TabsTrigger value="public" className="flex items-center gap-2">
+                <Globe size={16} /> GitHub Public
+              </TabsTrigger>
+              <TabsTrigger value="private" className="flex items-center gap-2">
+                <Lock size={16} /> GitHub Privé
               </TabsTrigger>
               <TabsTrigger value="folder" className="flex items-center gap-2">
                 <FolderOpen size={16} /> Dossier Local
               </TabsTrigger>
             </TabsList>
             
-            <TabsContent value="url">
+            <TabsContent value="public">
               <form onSubmit={handleAnalyze} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="repo-url">URL du Repository GitHub</Label>
+                  <Label htmlFor="repo-url-public">URL du Repository Public</Label>
                   <div className="relative">
                     <Github className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input 
-                      id="repo-url" 
-                      placeholder="https://github.com/utilisateur/repo" 
+                      id="repo-url-public" 
+                      placeholder="https://github.com/utilisateur/repo-public" 
+                      className="pl-10 h-12"
+                      value={repoUrl}
+                      onChange={(e) => setRepoUrl(e.target.value)}
+                      required={folderFiles.length === 0}
+                    />
+                  </div>
+                </div>
+                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
+                  {loading ? (
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyse...</>
+                  ) : (
+                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit Public</>
+                  )}
+                </Button>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="private">
+              <form onSubmit={handleAnalyze} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="repo-url-private">URL du Repository Privé</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      id="repo-url-private" 
+                      placeholder="https://github.com/utilisateur/repo-prive" 
                       className="pl-10 h-12"
                       value={repoUrl}
                       onChange={(e) => setRepoUrl(e.target.value)}
@@ -273,14 +302,14 @@ export default function NewAnalysisPage() {
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Supporte les dépôts publics et privés (si connecté).
+                    Note : Assurez-vous d'avoir connecté votre compte GitHub dans les paramètres pour accéder à ce dépôt.
                   </p>
                 </div>
                 <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
                   {loading ? (
-                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyse...</>
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Vérification accès...</>
                   ) : (
-                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit AI</>
+                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit Privé</>
                   )}
                 </Button>
               </form>
