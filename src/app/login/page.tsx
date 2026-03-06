@@ -10,11 +10,10 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Github, Loader2, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,7 +39,7 @@ export default function LoginPage() {
     let message = "Une erreur est survenue lors de l'authentification.";
     
     if (error.code === 'auth/operation-not-allowed') {
-      message = `La connexion via ${provider} n'est pas encore activée dans votre console Firebase.`;
+      message = `La connexion via ${provider} n'est pas activée.`;
     } else if (error.code === 'auth/popup-closed-by-user') {
       message = "La fenêtre de connexion a été fermée.";
     }
@@ -144,31 +143,13 @@ export default function LoginPage() {
               onClick={handleGuestSignIn} 
               disabled={isSubmitting}
             >
-              <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu&apos;invité
+              <ShieldCheck className="mr-3 h-5 w-5 opacity-50" /> Continuer en tant qu'invité
             </Button>
           </div>
-
-          <Accordion type="single" collapsible className="w-full border rounded-lg bg-muted/20">
-            <AccordionItem value="help" className="border-none">
-              <AccordionTrigger className="px-4 py-2 text-xs font-semibold hover:no-underline">
-                <div className="flex items-center gap-2">
-                  <HelpCircle size={14} className="text-muted-foreground" />
-                  <span>Besoin d&apos;aide ?</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-4 pb-4 space-y-2 text-[11px]">
-                <p>Si vous rencontrez une erreur 404 sur GitHub :</p>
-                <ul className="list-disc pl-4 space-y-1">
-                  <li>Vérifiez l&apos;ID Client dans votre configuration Firebase.</li>
-                  <li>Assurez-vous d&apos;utiliser une <b>OAuth App</b> sur GitHub.</li>
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 justify-center border-t bg-muted/5 py-6 rounded-b-lg text-center">
           <Link href="/" className="text-xs text-primary hover:underline font-bold">
-            Retour à l&apos;accueil
+            Retour à l'accueil
           </Link>
         </CardFooter>
       </Card>

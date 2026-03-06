@@ -20,14 +20,14 @@ export default function LandingPage() {
             <span className="font-headline font-bold text-xl tracking-tight">Repo-lens.com</span>
           </div>
           <nav className="hidden md:flex items-center gap-8">
-            <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</Link>
-            <Link href="#pricing" className="text-sm font-medium hover:text-primary transition-colors">Pricing</Link>
-            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Demo</Link>
+            <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Fonctionnalités</Link>
+            <Link href="#pricing" className="text-sm font-medium hover:text-primary transition-colors">Tarifs</Link>
+            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Démo</Link>
           </nav>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="text-sm font-medium hidden sm:block">Log in</Link>
+            <Link href="/login" className="text-sm font-medium hidden sm:block">Connexion</Link>
             <Button asChild>
-              <Link href="/dashboard">Get Started <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              <Link href="/dashboard">Démarrer <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </div>
         </div>
@@ -39,17 +39,17 @@ export default function LandingPage() {
           <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-in fade-in slide-in-from-left duration-1000">
               <h1 className="text-5xl lg:text-7xl font-headline font-extrabold tracking-tight leading-tight">
-                Understand Any Codebase in <span className="text-primary italic">Seconds</span>
+                Comprenez tout codebase en <span className="text-primary italic">secondes</span>
               </h1>
               <p className="text-xl text-muted-foreground max-w-lg leading-relaxed">
-                RepoLens uses advanced AI to audit repositories for performance, security, and maintainability. Get professional-grade architectural insights before you commit.
+                Repo-lens.com utilise l'IA avancée pour auditer les repositories pour la performance, la sécurité et la maintenabilité. Obtenez des insights architecturaux professionnels.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button size="lg" className="px-8" asChild>
-                  <Link href="/dashboard">Analyze Your First Repo</Link>
+                  <Link href="/dashboard">Analyser votre premier repo</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="px-8 border-primary/20 hover:bg-primary/5">
-                  <Github className="mr-2 h-5 w-5" /> View on GitHub
+                  <Github className="mr-2 h-5 w-5" /> Voir sur GitHub
                 </Button>
               </div>
             </div>
@@ -57,7 +57,7 @@ export default function LandingPage() {
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white/50">
                 <Image 
                   src={heroImage?.imageUrl || "https://picsum.photos/seed/code-viz-77/800/600"} 
-                  alt="AI Code Analysis" 
+                  alt="Analyse de Code IA" 
                   width={800} 
                   height={600}
                   className="object-cover"
@@ -69,8 +69,8 @@ export default function LandingPage() {
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="text-emerald-500 h-6 w-6" />
                   <div>
-                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Security Posture</p>
-                    <p className="text-xl font-bold">94% Secure</p>
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Posture de Sécurité</p>
+                    <p className="text-xl font-bold">94% Sécurisé</p>
                   </div>
                 </div>
               </div>
@@ -82,24 +82,24 @@ export default function LandingPage() {
         <section id="features" className="py-24 bg-primary text-primary-foreground">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-3xl mx-auto mb-20">
-              <h2 className="text-3xl lg:text-5xl font-headline font-bold mb-6">Built for Sophisticated Engineering Teams</h2>
-              <p className="text-lg opacity-80">We've combined static analysis with Generative AI to provide a multi-layered view of your repository's health.</p>
+              <h2 className="text-3xl lg:text-5xl font-headline font-bold mb-6">Conçu pour les équipes d'ingénierie sophistiquées</h2>
+              <p className="text-lg opacity-80">Nous combinons l'analyse statique avec l'IA générative pour fournir une vue multi-couches de la santé de votre repository.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
-                  title: "Secure Repository Ingestion",
-                  desc: "Connect your GitHub or upload ZIP files. Processed in ephemeral sandboxed environments for total privacy.",
+                  title: "Ingestion Sécurisée",
+                  desc: "Connectez votre GitHub ou uploadez des fichiers ZIP. Traitement dans des environnements isolés pour une confidentialité totale.",
                   icon: Github
                 },
                 {
-                  title: "Intelligent File Chunking",
-                  desc: "Our engine intelligently partitions code to maintain context while extracting architectural patterns.",
+                  title: "Chunking Intelligent",
+                  desc: "Notre moteur partitionne intelligemment le code pour maintenir le contexte tout en extrayant les patterns architecturaux.",
                   icon: Zap
                 },
                 {
-                  title: "Comprehensive Reporting",
-                  desc: "Executive summaries, code quality metrics, and performance bottleneck identification in one report.",
+                  title: "Reporting Complet",
+                  desc: "Résumés exécutifs, métriques de qualité de code et identification des goulots d'étranglement de performance.",
                   icon: BarChart3
                 }
               ].map((feat, idx) => (
@@ -118,7 +118,7 @@ export default function LandingPage() {
 
       <footer className="bg-white border-t py-12">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-muted-foreground text-sm">© 2024 Repo-lens.com. Built for technical investors and developers.</p>
+          <p className="text-muted-foreground text-sm">© 2024 Repo-lens.com. Conçu pour les investisseurs techniques et les développeurs.</p>
         </div>
       </footer>
     </div>

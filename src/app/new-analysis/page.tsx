@@ -1,10 +1,9 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useUser, useFirestore } from "@/firebase"
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
+import { doc, getDoc, setDoc } from "firebase/firestore"
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { generateAiCodeAnalysisReport } from "@/ai/flows/ai-code-analysis-report"
 import { generateActionableRecommendations } from "@/ai/flows/ai-actionable-recommendations"
@@ -36,16 +35,13 @@ export default function NewAnalysisPage() {
       if (!user || !db) return
       
       try {
-        // 1. Get Public IP
         const res = await fetch('https://api.ipify.org?format=json')
         const { ip } = await res.json()
         const sanitizedIp = ip.replace(/\./g, '_')
 
-        // 2. Check if IP is already used for free tier
         const ipRef = doc(db, 'ipUsage', sanitizedIp)
         const ipSnap = await getDoc(ipRef)
 
-        // 3. Check User's payment status
         const userRef = doc(db, 'users', user.uid)
         const userSnap = await getDoc(userRef)
         const userData = userSnap.data()
@@ -72,7 +68,6 @@ export default function NewAnalysisPage() {
     const repositoryId = Math.random().toString(36).substring(7)
     
     try {
-      // Record IP usage immediately if it's the first time
       const res = await fetch('https://api.ipify.org?format=json')
       const { ip } = await res.json()
       const sanitizedIp = ip.replace(/\./g, '_')
@@ -87,7 +82,6 @@ export default function NewAnalysisPage() {
         })
       }
 
-      // 1. Create Repository entry
       const repoRef = doc(db, 'users', user.uid, 'repositories', repositoryId)
       const finalRepoName = repoName || (repoUrl ? repoUrl.split('/').pop() : "Projet sans nom")
 
@@ -101,7 +95,6 @@ export default function NewAnalysisPage() {
         submittedAt: new Date().toISOString(),
       }, { merge: true })
 
-      // 2. Perform AI Analysis
       const codebaseToAnalyze = sampleCode || `Analyse du repo: ${repoUrl}`
       
       const analysisOutput = await generateAiCodeAnalysisReport({ 
@@ -112,7 +105,6 @@ export default function NewAnalysisPage() {
         analysisReport: JSON.stringify(analysisOutput)
       })
 
-      // 3. Save Report
       const reportId = Math.random().toString(36).substring(7)
       const reportRef = doc(db, 'users', user.uid, 'repositories', repositoryId, 'analysisReports', reportId)
       
@@ -137,7 +129,6 @@ export default function NewAnalysisPage() {
         actionableRecommendations: recommendationsOutput.recommendations.map(r => `${r.priority}: ${r.description}`)
       }, { merge: true })
 
-      // 4. Update Repo status
       setDocumentNonBlocking(repoRef, {
         status: 'COMPLETED',
         lastAnalysisId: reportId
@@ -205,8 +196,8 @@ export default function NewAnalysisPage() {
 
       <Card className="border-2">
         <CardHeader>
-          <CardTitle>Configuration de l&apos;Audit</CardTitle>
-          <CardDescription>Choisissez comment RepoLens doit ingérer votre projet.</CardDescription>
+          <CardTitle>Configuration de l'Audit</CardTitle>
+          <CardDescription>Choisissez comment Repo-lens.com doit ingérer votre projet.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4 mb-6">
@@ -249,7 +240,7 @@ export default function NewAnalysisPage() {
                   {loading ? (
                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyse...</>
                   ) : (
-                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l&apos;Audit AI</>
+                    <><Sparkles className="mr-2 h-5 w-5" /> Lancer l'Audit AI</>
                   )}
                 </Button>
               </form>

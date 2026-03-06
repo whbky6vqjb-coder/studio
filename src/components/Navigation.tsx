@@ -9,10 +9,10 @@ import { signOut } from "firebase/auth"
 import { Logo } from "@/components/Logo"
 
 const navItems = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "New Analysis", href: "/new-analysis", icon: Code2 },
-  { label: "History", href: "/history", icon: History },
-  { label: "Billing", href: "/billing", icon: CreditCard },
+  { label: "Tableau de Bord", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Nouvelle Analyse", href: "/new-analysis", icon: Code2 },
+  { label: "Historique", href: "/history", icon: History },
+  { label: "Facturation", href: "/billing", icon: CreditCard },
 ]
 
 export function Navigation() {
@@ -69,7 +69,7 @@ export function Navigation() {
             pathname === "/settings" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
           )}>
             <Settings size={20} />
-            <span className="font-medium text-sm">Settings</span>
+            <span className="font-medium text-sm">Paramètres</span>
           </div>
         </Link>
         <button 
@@ -77,7 +77,7 @@ export function Navigation() {
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-destructive hover:bg-destructive/10 transition-all group cursor-pointer"
         >
           <LogOut size={20} />
-          <span className="font-medium text-sm">Log out</span>
+          <span className="font-medium text-sm">Déconnexion</span>
         </button>
       </div>
     </nav>

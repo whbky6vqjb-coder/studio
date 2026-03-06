@@ -4,8 +4,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Repo-lens.com | Intelligent Codebase Analysis',
-  description: 'AI-powered repository analysis for modern technical teams and investors.',
+  title: 'Repo-lens.com | Analyse Intelligente de Code',
+  description: 'Analyse de repository propulsée par l\'IA pour les équipes techniques et les investisseurs.',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
