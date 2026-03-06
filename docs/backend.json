@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -32,6 +33,10 @@
         "credits": {
           "type": "number",
           "description": "The current credit balance available to the user for analyses."
+        },
+        "hasPaid": {
+          "type": "boolean",
+          "description": "Indicates if the user has ever made a purchase, overriding IP-based free tier blocks."
         }
       },
       "required": [
@@ -41,6 +46,27 @@
         "updatedAt",
         "credits"
       ]
+    },
+    "IpUsage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IpUsage",
+      "type": "object",
+      "description": "Tracks IP addresses that have utilized the free tier to prevent abuse.",
+      "properties": {
+        "ip": {
+          "type": "string",
+          "description": "The hashed or obscured public IP address (for privacy) or full IP string."
+        },
+        "firstUid": {
+          "type": "string",
+          "description": "The first UID associated with this IP for a free analysis."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ip", "firstUid", "createdAt"]
     },
     "Repository": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -54,7 +80,7 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who submitted this repository. (Relationship: User 1:N Repository)"
+          "description": "Reference to the User who submitted this repository."
         },
         "name": {
           "type": "string",
@@ -62,7 +88,7 @@
         },
         "sourceUrl": {
           "type": "string",
-          "description": "The URL of the source repository (e.g., GitHub URL) if applicable.",
+          "description": "The URL of the source repository.",
           "format": "uri"
         },
         "submissionType": {
@@ -71,185 +97,15 @@
         },
         "status": {
           "type": "string",
-          "description": "The current processing status of the repository analysis (e.g., 'PENDING', 'PROCESSING', 'COMPLETED', 'FAILED')."
+          "description": "The current processing status."
         },
         "submittedAt": {
           "type": "string",
-          "description": "Timestamp when the repository was submitted for analysis.",
+          "description": "Timestamp when the repository was submitted.",
           "format": "date-time"
-        },
-        "lastAnalysisId": {
-          "type": "string",
-          "description": "Reference to the unique identifier of the most recent AnalysisReport generated for this repository. (Relationship: Repository 1:N AnalysisReport, this is a direct link to the latest)."
-        },
-        "storagePath": {
-          "type": "string",
-          "description": "The temporary storage path (e.g., S3 key) where the repository files are kept for analysis. This data is ephemeral and securely deleted post-processing."
         }
       },
-      "required": [
-        "id",
-        "userId",
-        "name",
-        "submissionType",
-        "status",
-        "submittedAt"
-      ]
-    },
-    "AnalysisReport": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "AnalysisReport",
-      "type": "object",
-      "description": "Contains the comprehensive AI-generated analysis and actionable recommendations for a specific code repository.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AnalysisReport entity."
-        },
-        "repositoryId": {
-          "type": "string",
-          "description": "Reference to the Repository this report belongs to. (Relationship: Repository 1:N AnalysisReport)"
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User who owns the repository and thus this report. (Relationship: User 1:N AnalysisReport for convenience)."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the report generation (e.g., 'GENERATING', 'COMPLETED', 'FAILED')."
-        },
-        "generatedAt": {
-          "type": "string",
-          "description": "Timestamp when the analysis report was generated.",
-          "format": "date-time"
-        },
-        "costCredits": {
-          "type": "number",
-          "description": "The number of credits consumed to generate this analysis report."
-        },
-        "reportSummary": {
-          "type": "string",
-          "description": "An executive summary of the code analysis report."
-        },
-        "architecturalPatterns": {
-          "type": "string",
-          "description": "Detailed insights into the architectural patterns identified in the codebase."
-        },
-        "securityVulnerabilities": {
-          "type": "string",
-          "description": "Summary of identified security vulnerabilities and potential risks."
-        },
-        "codeQualityMetrics": {
-          "type": "string",
-          "description": "Metrics and observations regarding the overall code quality."
-        },
-        "testCoverageEstimation": {
-          "type": "string",
-          "description": "An estimation of the codebase's test coverage."
-        },
-        "performanceBottlenecks": {
-          "type": "string",
-          "description": "Identified potential performance bottlenecks within the code."
-        },
-        "maintainabilityScore": {
-          "type": "number",
-          "description": "A score indicating the maintainability of the codebase (e.g., 0-100)."
-        },
-        "securityScore": {
-          "type": "number",
-          "description": "A score indicating the security posture of the codebase (e.g., 0-100)."
-        },
-        "scalabilityScore": {
-          "type": "number",
-          "description": "A score indicating the scalability potential of the codebase (e.g., 0-100)."
-        },
-        "productionReadinessScore": {
-          "type": "number",
-          "description": "A score indicating how ready the codebase is for production deployment (e.g., 0-100)."
-        },
-        "overallScore": {
-          "type": "number",
-          "description": "An aggregated overall score reflecting the codebase's health across key dimensions (e.g., 0-100)."
-        },
-        "actionableRecommendations": {
-          "type": "array",
-          "description": "A list of concrete, prioritized, and actionable suggestions derived from the AI analysis.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "rawAiOutputStoragePath": {
-          "type": "string",
-          "description": "The S3 path to the raw, unprocessed AI output for this analysis. Used for auditing or re-processing."
-        },
-        "reportStoragePath": {
-          "type": "string",
-          "description": "The S3 path to the final generated professional-grade report file (e.g., PDF, HTML)."
-        }
-      },
-      "required": [
-        "id",
-        "repositoryId",
-        "userId",
-        "status",
-        "generatedAt",
-        "costCredits",
-        "reportSummary",
-        "architecturalPatterns",
-        "securityVulnerabilities",
-        "codeQualityMetrics",
-        "testCoverageEstimation",
-        "performanceBottlenecks",
-        "maintainabilityScore",
-        "securityScore",
-        "scalabilityScore",
-        "productionReadinessScore",
-        "actionableRecommendations"
-      ]
-    },
-    "CreditTransaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "CreditTransaction",
-      "type": "object",
-      "description": "Records individual credit-related transactions for a user, including purchases and consumption.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the CreditTransaction entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User associated with this credit transaction. (Relationship: User 1:N CreditTransaction)"
-        },
-        "type": {
-          "type": "string",
-          "description": "The type of credit transaction (e.g., 'PURCHASE', 'USAGE', 'FREE_TIER_GRANT')."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The number of credits involved in the transaction. Positive for additions, negative for deductions."
-        },
-        "transactionDate": {
-          "type": "string",
-          "description": "Timestamp when the credit transaction occurred.",
-          "format": "date-time"
-        },
-        "description": {
-          "type": "string",
-          "description": "A human-readable description of the transaction (e.g., 'Purchased 100 credits via Stripe', 'Consumed 50 credits for analysis of repo ABC')."
-        },
-        "relatedEntityId": {
-          "type": "string",
-          "description": "Optional reference to an entity related to this transaction (e.g., an AnalysisReport ID if type is 'USAGE')."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "type",
-        "amount",
-        "transactionDate"
-      ]
+      "required": ["id", "userId", "name", "submissionType", "status", "submittedAt"]
     }
   },
   "auth": {
@@ -268,77 +124,17 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Root collection for user profiles. Each document represents a user account and is directly owned by the authenticated user. Includes user's profile information and credit balance.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, matching request.auth.uid."
-            }
-          ]
+          "description": "Root collection for user profiles."
         }
       },
       {
-        "path": "/users/{userId}/repositories/{repositoryId}",
+        "path": "/ipUsage/{ip}",
         "definition": {
-          "entityName": "Repository",
+          "entityName": "IpUsage",
           "schema": {
-            "$ref": "#/backend/entities/Repository"
+            "$ref": "#/backend/entities/IpUsage"
           },
-          "description": "Subcollection storing repositories submitted by a specific user. Each repository document includes 'userId' denormalized from its parent for authorization independence, ensuring request.auth.uid matches resource.data.userId for all operations.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this repository, matching request.auth.uid."
-            },
-            {
-              "name": "repositoryId",
-              "description": "The unique identifier for the repository."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/repositories/{repositoryId}/analysisReports/{reportId}",
-        "definition": {
-          "entityName": "AnalysisReport",
-          "schema": {
-            "$ref": "#/backend/entities/AnalysisReport"
-          },
-          "description": "Subcollection for analysis reports associated with a specific repository and user. Each report document includes denormalized 'userId' and 'repositoryId' fields for authorization independence, enabling direct security rule checks against request.auth.uid and the path parameters.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this report, matching request.auth.uid."
-            },
-            {
-              "name": "repositoryId",
-              "description": "The unique identifier of the parent repository for this report."
-            },
-            {
-              "name": "reportId",
-              "description": "The unique identifier for the analysis report."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/creditTransactions/{transactionId}",
-        "definition": {
-          "entityName": "CreditTransaction",
-          "schema": {
-            "$ref": "#/backend/entities/CreditTransaction"
-          },
-          "description": "Subcollection recording all credit-related transactions for a user. Each transaction document includes 'userId' denormalized from its parent for authorization independence, allowing security rules to verify request.auth.uid against resource.data.userId.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user associated with this transaction, matching request.auth.uid."
-            },
-            {
-              "name": "transactionId",
-              "description": "The unique identifier for the credit transaction."
-            }
-          ]
+          "description": "Global collection mapping IP addresses to the first UID that used them for a free audit."
         }
       }
     ]
