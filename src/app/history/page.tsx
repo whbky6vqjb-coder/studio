@@ -29,12 +29,12 @@ export default function HistoryPage() {
 
   const formatDate = (dateString: string) => {
     if (!mounted) return ""
-    return new Date(dateString).toLocaleDateString()
+    return new Date(dateString).toLocaleDateString('fr-FR')
   }
 
   const formatTime = (dateString: string) => {
     if (!mounted) return ""
-    return new Date(dateString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    return new Date(dateString).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
   }
 
   if (!mounted) {
@@ -49,14 +49,14 @@ export default function HistoryPage() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-headline font-bold">Analysis History</h1>
-          <p className="text-muted-foreground">Review all your previous repository audits.</p>
+          <h1 className="text-3xl font-headline font-bold">Historique des Analyses</h1>
+          <p className="text-muted-foreground">Consultez l&apos;historique de vos audits de dépôts.</p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Audit Logs</CardTitle>
+          <CardTitle className="text-lg">Journal d&apos;Audit</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -86,7 +86,7 @@ export default function HistoryPage() {
                           repo.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' : 
                           repo.status === 'FAILED' ? 'bg-destructive/10 text-destructive' : 'bg-amber-100 text-amber-700'
                         }`}>
-                          {repo.status}
+                          {repo.status === 'COMPLETED' ? 'Terminé' : repo.status === 'FAILED' ? 'Échec' : 'En cours'}
                         </span>
                       </div>
                       <ArrowRight size={18} className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -97,7 +97,7 @@ export default function HistoryPage() {
             </div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">No repositories analyzed yet.</p>
+              <p className="text-muted-foreground">Aucun dépôt analysé pour le moment.</p>
             </div>
           )}
         </CardContent>

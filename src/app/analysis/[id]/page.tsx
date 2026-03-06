@@ -51,7 +51,7 @@ export default function AnalysisDetailPage() {
 
   const formatCompletedDate = (dateString: string) => {
     if (!mounted) return ""
-    return new Date(dateString).toLocaleDateString()
+    return new Date(dateString).toLocaleDateString('fr-FR')
   }
 
   if (isRepoLoading || isReportsLoading || !mounted) {
@@ -65,8 +65,8 @@ export default function AnalysisDetailPage() {
   if (!repository) {
     return (
       <div className="text-center py-24 space-y-4">
-        <h2 className="text-2xl font-bold">Analysis not found</h2>
-        <Button asChild><Link href="/dashboard">Return to Dashboard</Link></Button>
+        <h2 className="text-2xl font-bold">Analyse introuvable</h2>
+        <Button asChild><Link href="/dashboard">Retour au Tableau de Bord</Link></Button>
       </div>
     )
   }
@@ -81,10 +81,10 @@ export default function AnalysisDetailPage() {
           </div>
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold">AI is Analyzing Your Code</h2>
-          <p className="text-muted-foreground max-w-sm">We&apos;re mapping architectural patterns and identifying security risks. This usually takes 30-60 seconds.</p>
+          <h2 className="text-2xl font-bold">L&apos;IA analyse votre code...</h2>
+          <p className="text-muted-foreground max-w-sm">Nous cartographions les patterns architecturaux et identifions les risques de sécurité. Cela prend généralement 30-60 secondes.</p>
         </div>
-        <Button variant="outline" asChild><Link href="/dashboard">Check Back Later</Link></Button>
+        <Button variant="outline" asChild><Link href="/dashboard">Revenir plus tard</Link></Button>
       </div>
     )
   }
@@ -99,37 +99,37 @@ export default function AnalysisDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-headline font-bold">{repository.name}</h1>
-              <Badge variant="secondary">Analysis Complete</Badge>
+              <Badge variant="secondary">Analyse Terminée</Badge>
             </div>
-            <p className="text-muted-foreground text-sm">Completed on {formatCompletedDate(report.generatedAt)}</p>
+            <p className="text-muted-foreground text-sm">Complétée le {formatCompletedDate(report.generatedAt)}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="bg-white"><Download className="mr-2 h-4 w-4" /> PDF Report</Button>
-          <Button variant="outline" size="sm" className="bg-white"><Share2 className="mr-2 h-4 w-4" /> Share</Button>
+          <Button variant="outline" size="sm" className="bg-white"><Download className="mr-2 h-4 w-4" /> Rapport PDF</Button>
+          <Button variant="outline" size="sm" className="bg-white"><Share2 className="mr-2 h-4 w-4" /> Partager</Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <ScoreMetric label="Maintainability" score={report.maintainabilityScore} />
-        <ScoreMetric label="Security" score={report.securityScore} />
-        <ScoreMetric label="Scalability" score={report.scalabilityScore} />
-        <ScoreMetric label="Prod Readiness" score={report.productionReadinessScore} />
+        <ScoreMetric label="Maintenabilité" score={report.maintainabilityScore} />
+        <ScoreMetric label="Sécurité" score={report.securityScore} />
+        <ScoreMetric label="Évolutivité" score={report.scalabilityScore} />
+        <ScoreMetric label="Prêt Prod" score={report.productionReadinessScore} />
       </div>
 
       <Tabs defaultValue="summary" className="w-full" onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4 lg:w-[600px] mb-8">
-          <TabsTrigger value="summary">Summary</TabsTrigger>
+          <TabsTrigger value="summary">Résumé</TabsTrigger>
           <TabsTrigger value="architecture">Architecture</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
-          <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
+          <TabsTrigger value="security">Sécurité</TabsTrigger>
+          <TabsTrigger value="recommendations">Conseils</TabsTrigger>
         </TabsList>
 
         <TabsContent value="summary" className="space-y-6">
           <div className="grid lg:grid-cols-3 gap-8">
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Executive Summary</CardTitle>
+                <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Résumé Exécutif</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="whitespace-pre-wrap leading-relaxed">
@@ -140,19 +140,19 @@ export default function AnalysisDetailPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Quick Stats</CardTitle>
+                <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">Stats Rapides</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-sm font-medium">Status</span>
-                  <span className="font-bold text-emerald-500 uppercase text-xs">Verified</span>
+                  <span className="text-sm font-medium">Statut</span>
+                  <span className="font-bold text-emerald-500 uppercase text-xs">Vérifié</span>
                 </div>
                 <div className="flex justify-between items-center py-2 border-b">
-                  <span className="text-sm font-medium">Overall Score</span>
+                  <span className="text-sm font-medium">Score Global</span>
                   <span className="font-bold">{report.overallScore}%</span>
                 </div>
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-sm font-medium">Credits Used</span>
+                  <span className="text-sm font-medium">Crédits Utilisés</span>
                   <span className="font-bold">{report.costCredits}</span>
                 </div>
               </CardContent>
@@ -164,9 +164,9 @@ export default function AnalysisDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-destructive">
-                <ShieldAlert className="h-5 w-5" /> Vulnerability Assessment
+                <ShieldAlert className="h-5 w-5" /> Audit des Vulnérabilités
               </CardTitle>
-              <CardDescription>AI-identified security risks based on contextual code analysis.</CardDescription>
+              <CardDescription>Risques identifiés par l&apos;IA via l&apos;analyse contextuelle du code.</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="whitespace-pre-wrap text-sm leading-relaxed p-4 bg-muted/30 rounded-xl border">
@@ -179,14 +179,14 @@ export default function AnalysisDetailPage() {
         <TabsContent value="architecture">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5" /> Architectural Pattern Analysis</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5" /> Analyse des Patterns</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
                 {report.architecturalPatterns}
               </div>
               <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
-                <h4 className="text-primary font-bold mb-2 flex items-center gap-2"><Zap className="h-4 w-4" /> AI Performance Insight</h4>
+                <h4 className="text-primary font-bold mb-2 flex items-center gap-2"><Zap className="h-4 w-4" /> Insight Performance IA</h4>
                 <div className="whitespace-pre-wrap text-sm italic">
                   {report.performanceBottlenecks}
                 </div>
@@ -197,7 +197,7 @@ export default function AnalysisDetailPage() {
 
         <TabsContent value="recommendations">
           <div className="space-y-6">
-            <h3 className="text-xl font-bold px-1">Actionable Improvements</h3>
+            <h3 className="text-xl font-bold px-1">Améliorations Actionnables</h3>
             <div className="grid gap-4">
               {report.actionableRecommendations?.map((rec: string, i: number) => (
                 <Card key={i} className="hover:shadow-md transition-shadow border-l-4 border-l-primary">
