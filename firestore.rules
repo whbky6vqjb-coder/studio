@@ -32,11 +32,11 @@ service cloud.firestore {
     }
 
     match /ipUsage/{ip} {
-      // Autorise la lecture et le listage pour les admins (ici tous les connectés pour le prototype)
+      // Autorise la lecture pour les utilisateurs connectés
       allow get, list: if isSignedIn();
-      // Autorise l'enregistrement d'une nouvelle IP
+      // Autorise l'enregistrement initial
       allow create: if isSignedIn() && request.resource.data.firstUid == request.auth.uid;
-      // Autorise la suppression pour les utilisateurs connectés (accès admin)
+      // Autorise explicitement la suppression (admin access prototype)
       allow delete: if isSignedIn();
     }
   }

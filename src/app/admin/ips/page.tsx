@@ -42,10 +42,13 @@ export default function AdminIpsPage() {
     
     if (confirm(`Voulez-vous vraiment supprimer l'enregistrement pour l'IP ${ipDisplay} ? Cela réinitialisera son quota gratuit.`)) {
       const ipRef = doc(db, 'ipUsage', ipId)
+      
+      // Appel direct à Firestore pour garantir l'exécution
       deleteDocumentNonBlocking(ipRef)
+      
       toast({
-        title: "IP supprimée",
-        description: `L'enregistrement pour ${ipDisplay} a été retiré de la base de données.`
+        title: "Demande de suppression envoyée",
+        description: `L'enregistrement pour ${ipDisplay} est en cours de retrait.`
       })
     }
   }
