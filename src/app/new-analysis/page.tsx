@@ -11,9 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, Link2, Info, Loader2, Sparkles, AlertTriangle, ShieldAlert, FolderOpen, ShieldCheck } from "lucide-react"
+import { Github, FolderOpen, Loader2, Sparkles, ShieldAlert, ShieldCheck } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
 
@@ -27,7 +26,6 @@ export default function NewAnalysisPage() {
   const [ipLoading, setIpLoading] = useState(true)
   const [ipFlagged, setIpFlagged] = useState(false)
   const [repoUrl, setRepoUrl] = useState("")
-  const [sampleCode, setSampleCode] = useState("")
   const [repoName, setRepoName] = useState("")
   const [folderFiles, setFolderFiles] = useState<{name: string, content: string}[]>([])
   
@@ -74,7 +72,6 @@ export default function NewAnalysisPage() {
     let processedCount = 0
     for (let i = 0; i < Math.min(files.length, MAX_FILES); i++) {
       const file = files[i]
-      // Skip binary files or hidden files
       if (file.name.startsWith('.') || file.size > MAX_SIZE_PER_FILE) continue
       
       const content = await file.text()
@@ -117,7 +114,7 @@ export default function NewAnalysisPage() {
       }
 
       const repoRef = doc(db, 'users', user.uid, 'repositories', repositoryId)
-      const submissionType = folderFiles.length > 0 ? 'FOLDER_UPLOAD' : (sampleCode ? 'CODE_SNIPPET' : 'GITHUB_URL')
+      const submissionType = folderFiles.length > 0 ? 'FOLDER_UPLOAD' : 'GITHUB_URL'
       const finalRepoName = repoName || (repoUrl ? repoUrl.split('/').pop() : (folderFiles.length > 0 ? "Dossier Local" : "Projet sans nom"))
 
       setDocumentNonBlocking(repoRef, {
@@ -134,7 +131,7 @@ export default function NewAnalysisPage() {
       if (folderFiles.length > 0) {
         codebaseToAnalyze = folderFiles.map(f => `FILE: ${f.name}\nCONTENT:\n${f.content}\n---`).join('\n')
       } else {
-        codebaseToAnalyze = sampleCode || `Analyse du repo: ${repoUrl}`
+        codebaseToAnalyze = `Analyse du repo: ${repoUrl}`
       }
       
       const analysisOutput = await generateAiCodeAnalysisReport({ 
@@ -251,15 +248,12 @@ export default function NewAnalysisPage() {
           </div>
 
           <Tabs defaultValue="url" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="url" className="flex items-center gap-2">
                 <Github size={16} /> GitHub (Public/Privé)
               </TabsTrigger>
               <TabsTrigger value="folder" className="flex items-center gap-2">
                 <FolderOpen size={16} /> Dossier Local
-              </TabsTrigger>
-              <TabsTrigger value="snippet" className="flex items-center gap-2">
-                <Sparkles size={16} /> Snippet
               </TabsTrigger>
             </TabsList>
             
@@ -275,7 +269,7 @@ export default function NewAnalysisPage() {
                       className="pl-10 h-12"
                       value={repoUrl}
                       onChange={(e) => setRepoUrl(e.target.value)}
-                      required={!sampleCode && folderFiles.length === 0}
+                      required={folderFiles.length === 0}
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -330,33 +324,6 @@ export default function NewAnalysisPage() {
                   )}
                 </Button>
               </div>
-            </TabsContent>
-
-            <TabsContent value="snippet">
-              <form onSubmit={handleAnalyze} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="code-snippet">Collez votre logique métier</Label>
-                  <Textarea 
-                    id="code-snippet" 
-                    placeholder="Collez votre code ici pour une analyse contextuelle profonde..." 
-                    className="min-h-[250px] font-mono text-xs"
-                    value={sampleCode}
-                    onChange={(e) => setSampleCode(e.target.value)}
-                    required={!repoUrl && folderFiles.length === 0}
-                  />
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <AlertTriangle size={12} className="text-amber-500" />
-                    Max 50 000 caractères recommandés.
-                  </p>
-                </div>
-                <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
-                  {loading ? (
-                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Traitement...</>
-                  ) : (
-                    <><Sparkles className="mr-2 h-5 w-5" /> Analyser le Snippet</>
-                  )}
-                </Button>
-              </form>
             </TabsContent>
           </Tabs>
         </CardContent>
