@@ -1,10 +1,9 @@
-
 {
   "placeholderImages": [
     {
       "id": "hero-bg",
       "description": "Illustration d'une loupe analysant du code source pour Repo-lens.com",
-      "imageUrl": "https://picsum.photos/seed/repo-lens-magnifier-99/1200/800",
+      "imageUrl": "https://picsum.photos/seed/repo-lens-code-analysis/1200/800",
       "imageHint": "code magnifying"
     },
     {

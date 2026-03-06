@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -61,7 +60,7 @@ export default function LandingPage() {
             <div className="relative animate-in fade-in zoom-in duration-1000">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white p-4 border border-muted/20">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-magnifier-99/800/600"} 
+                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-code-analysis/1200/800"} 
                   alt="Analyse de Code Repo-lens.com" 
                   width={800} 
                   height={600}
