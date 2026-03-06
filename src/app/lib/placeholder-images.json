@@ -4,20 +4,20 @@
     {
       "id": "hero-bg",
       "description": "Visualisation d'analyse de code source et audit de sécurité",
-      "imageUrl": "https://picsum.photos/seed/repo-lens-audit/1200/800",
-      "imageHint": "software audit"
+      "imageUrl": "https://picsum.photos/seed/code-audit-pro-88/1200/800",
+      "imageHint": "software analysis"
     },
     {
       "id": "feature-analysis",
       "description": "Tableau de bord montrant des métriques de code",
-      "imageUrl": "https://picsum.photos/seed/repo-analysis/600/400",
-      "imageHint": "dashboard metrics"
+      "imageUrl": "https://picsum.photos/seed/repo-metrics-v2/600/400",
+      "imageHint": "data dashboard"
     },
     {
       "id": "feature-security",
       "description": "Icône de bouclier de sécurité avec du code",
-      "imageUrl": "https://picsum.photos/seed/repo-security/600/400",
-      "imageHint": "security code"
+      "imageUrl": "https://picsum.photos/seed/security-lock-code/600/400",
+      "imageHint": "cyber security"
     }
   ]
 }

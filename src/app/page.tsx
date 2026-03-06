@@ -22,7 +22,7 @@ export default function LandingPage() {
           </div>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Fonctionnalités</Link>
-            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Démo</Link>
+            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Tableau de Bord</Link>
           </nav>
           <div className="flex items-center gap-4">
             <Link href="/login" className="text-sm font-medium hidden sm:block">Connexion</Link>
@@ -47,27 +47,27 @@ export default function LandingPage() {
               <p className="text-xl text-muted-foreground max-w-lg leading-relaxed">
                 Repo-lens.com analyse vos dépôts en profondeur pour garantir la sécurité et la qualité de votre architecture logicielle.
               </p>
-              <div className="flex flex-col sm:row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4">
                 <Button size="lg" className="px-8 h-14 text-lg" asChild>
                   <Link href="/dashboard">Analyser un dépôt</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="px-8 h-14 border-primary/20 hover:bg-primary/5" asChild>
-                  <a href="https://github" target="_blank" rel="noopener noreferrer">
-                    <Github className="mr-2 h-5 w-5" /> Open Source
-                  </a>
+                  <Link href="/login">
+                    <ShieldCheck className="mr-2 h-5 w-5" /> Essayer Gratuitement
+                  </Link>
                 </Button>
               </div>
             </div>
             <div className="relative animate-in fade-in zoom-in duration-1000">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-audit/800/600"} 
+                  src={heroImage?.imageUrl || "https://picsum.photos/seed/code-audit-pro-88/800/600"} 
                   alt="Analyse de Code Repo-lens" 
                   width={800} 
                   height={600}
                   className="object-cover w-full h-auto"
                   priority
-                  data-ai-hint={heroImage?.imageHint || "software audit"}
+                  data-ai-hint={heroImage?.imageHint || "software analysis"}
                 />
               </div>
             </div>
