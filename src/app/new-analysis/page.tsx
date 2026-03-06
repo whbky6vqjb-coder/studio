@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useUser, useFirestore } from "@/firebase"
 import { doc, getDoc, setDoc } from "firebase/firestore"
@@ -14,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Github, Link2, Info, Loader2, Sparkles, AlertTriangle, ShieldAlert } from "lucide-react"
+import { Github, Link2, Info, Loader2, Sparkles, AlertTriangle, ShieldAlert, FolderOpen, ShieldCheck } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast"
 
@@ -30,6 +29,9 @@ export default function NewAnalysisPage() {
   const [repoUrl, setRepoUrl] = useState("")
   const [sampleCode, setSampleCode] = useState("")
   const [repoName, setRepoName] = useState("")
+  const [folderFiles, setFolderFiles] = useState<{name: string, content: string}[]>([])
+  
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     async function checkIpStatus() {
@@ -61,6 +63,34 @@ export default function NewAnalysisPage() {
     checkIpStatus()
   }, [user, db])
 
+  const handleFolderSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files
+    if (!files) return
+
+    const selectedFiles: {name: string, content: string}[] = []
+    const MAX_FILES = 50
+    const MAX_SIZE_PER_FILE = 100000 // 100KB
+
+    let processedCount = 0
+    for (let i = 0; i < Math.min(files.length, MAX_FILES); i++) {
+      const file = files[i]
+      // Skip binary files or hidden files
+      if (file.name.startsWith('.') || file.size > MAX_SIZE_PER_FILE) continue
+      
+      const content = await file.text()
+      selectedFiles.push({ name: file.webkitRelativePath || file.name, content })
+      processedCount++
+    }
+
+    setFolderFiles(selectedFiles)
+    if (processedCount > 0) {
+      toast({
+        title: "Dossier chargé",
+        description: `${processedCount} fichiers prêts pour l'analyse.`
+      })
+    }
+  }
+
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user || !db || ipFlagged) return
@@ -87,19 +117,25 @@ export default function NewAnalysisPage() {
       }
 
       const repoRef = doc(db, 'users', user.uid, 'repositories', repositoryId)
-      const finalRepoName = repoName || (repoUrl ? repoUrl.split('/').pop() : "Projet sans nom")
+      const submissionType = folderFiles.length > 0 ? 'FOLDER_UPLOAD' : (sampleCode ? 'CODE_SNIPPET' : 'GITHUB_URL')
+      const finalRepoName = repoName || (repoUrl ? repoUrl.split('/').pop() : (folderFiles.length > 0 ? "Dossier Local" : "Projet sans nom"))
 
       setDocumentNonBlocking(repoRef, {
         id: repositoryId,
         userId: user.uid,
         name: finalRepoName,
         sourceUrl: repoUrl || "",
-        submissionType: sampleCode ? 'CODE_SNIPPET' : 'GITHUB_URL',
+        submissionType,
         status: 'PROCESSING',
         submittedAt: new Date().toISOString(),
       }, { merge: true })
 
-      const codebaseToAnalyze = sampleCode || `Analyse du repo: ${repoUrl}`
+      let codebaseToAnalyze = ""
+      if (folderFiles.length > 0) {
+        codebaseToAnalyze = folderFiles.map(f => `FILE: ${f.name}\nCONTENT:\n${f.content}\n---`).join('\n')
+      } else {
+        codebaseToAnalyze = sampleCode || `Analyse du repo: ${repoUrl}`
+      }
       
       const analysisOutput = await generateAiCodeAnalysisReport({ 
         codebaseContent: codebaseToAnalyze 
@@ -187,14 +223,14 @@ export default function NewAnalysisPage() {
     <div className="max-w-3xl mx-auto py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="space-y-2">
         <h1 className="text-3xl font-headline font-bold">Nouvelle Analyse</h1>
-        <p className="text-muted-foreground">Soumettez votre code pour un audit architectural et de sécurité profond.</p>
+        <p className="text-muted-foreground">Soumettez votre projet pour un audit architectural et de sécurité profond.</p>
       </div>
 
       <Alert className="bg-primary/5 border-primary/20">
-        <Info className="h-4 w-4" />
-        <AlertTitle>Analyse Sécurisée</AlertTitle>
+        <ShieldCheck className="h-4 w-4" />
+        <AlertTitle>Support GitHub Privé</AlertTitle>
         <AlertDescription>
-          Les données sont traitées de manière éphémère. Les snippets de code offrent une précision maximale.
+          Pour analyser vos dépôts privés, connectez votre compte GitHub dans les <strong>Paramètres</strong>. L'analyse par dossier local est également disponible ci-dessous.
         </AlertDescription>
       </Alert>
 
@@ -215,12 +251,15 @@ export default function NewAnalysisPage() {
           </div>
 
           <Tabs defaultValue="url" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
+            <TabsList className="grid w-full grid-cols-3 mb-8">
               <TabsTrigger value="url" className="flex items-center gap-2">
-                <Link2 size={16} /> URL GitHub
+                <Github size={16} /> GitHub (Public/Privé)
+              </TabsTrigger>
+              <TabsTrigger value="folder" className="flex items-center gap-2">
+                <FolderOpen size={16} /> Dossier Local
               </TabsTrigger>
               <TabsTrigger value="snippet" className="flex items-center gap-2">
-                <Github size={16} /> Snippet de Code
+                <Sparkles size={16} /> Snippet
               </TabsTrigger>
             </TabsList>
             
@@ -236,9 +275,12 @@ export default function NewAnalysisPage() {
                       className="pl-10 h-12"
                       value={repoUrl}
                       onChange={(e) => setRepoUrl(e.target.value)}
-                      required={!sampleCode}
+                      required={!sampleCode && folderFiles.length === 0}
                     />
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Supporte les dépôts publics et privés (si connecté).
+                  </p>
                 </div>
                 <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
                   {loading ? (
@@ -250,21 +292,61 @@ export default function NewAnalysisPage() {
               </form>
             </TabsContent>
 
+            <TabsContent value="folder">
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <Label>Sélectionner le dossier du projet</Label>
+                  <div 
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-2 border-dashed rounded-xl p-12 text-center cursor-pointer hover:bg-muted/50 transition-colors"
+                  >
+                    <FolderOpen size={48} className="mx-auto text-muted-foreground mb-4 opacity-50" />
+                    <p className="font-bold">Cliquez pour choisir un dossier</p>
+                    <p className="text-sm text-muted-foreground mt-2">Nous analyserons les fichiers sources du dossier sélectionné.</p>
+                  </div>
+                  <input 
+                    type="file" 
+                    ref={fileInputRef}
+                    className="hidden" 
+                    onChange={handleFolderSelect}
+                    {...( { webkitdirectory: "", directory: "" } as any )}
+                  />
+                  {folderFiles.length > 0 && (
+                    <div className="bg-emerald-50 text-emerald-700 p-3 rounded-lg border border-emerald-200 text-sm flex items-center justify-between">
+                      <span>{folderFiles.length} fichiers chargés</span>
+                      <Button variant="ghost" size="sm" onClick={() => setFolderFiles([])} className="h-6 px-2 text-emerald-700 hover:text-emerald-800 hover:bg-emerald-100">Effacer</Button>
+                    </div>
+                  )}
+                </div>
+                <Button 
+                  onClick={handleAnalyze} 
+                  className="w-full h-12 text-lg shadow-xl" 
+                  disabled={loading || folderFiles.length === 0}
+                >
+                  {loading ? (
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Lecture du dossier...</>
+                  ) : (
+                    <><Sparkles className="mr-2 h-5 w-5" /> Analyser ce Dossier</>
+                  )}
+                </Button>
+              </div>
+            </TabsContent>
+
             <TabsContent value="snippet">
               <form onSubmit={handleAnalyze} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="code-snippet">Collez votre logique métier (Fichiers clés)</Label>
+                  <Label htmlFor="code-snippet">Collez votre logique métier</Label>
                   <Textarea 
                     id="code-snippet" 
                     placeholder="Collez votre code ici pour une analyse contextuelle profonde..." 
                     className="min-h-[250px] font-mono text-xs"
                     value={sampleCode}
                     onChange={(e) => setSampleCode(e.target.value)}
-                    required={!repoUrl}
+                    required={!repoUrl && folderFiles.length === 0}
                   />
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <AlertTriangle size={12} className="text-amber-500" />
-                    Max 50 000 caractères pour des résultats optimaux.
+                    Max 50 000 caractères recommandés.
                   </p>
                 </div>
                 <Button type="submit" className="w-full h-12 text-lg shadow-xl" disabled={loading}>
