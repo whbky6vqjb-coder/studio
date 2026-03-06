@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Image principale d'accueil. Pour utiliser votre propre image, placez-la dans le dossier 'public' et changez l'URL ci-dessous par '/votre-nom-image.png'",
-      "imageUrl": "https://picsum.photos/seed/repo-lens-code-analysis/1200/800",
-      "imageHint": "code magnifying"
+      "description": "Image principale d'accueil. Pour utiliser votre propre image, placez-la dans le dossier 'public' et nommez-la 'hero.png'",
+      "imageUrl": "/hero.png",
+      "imageHint": "code analysis"
     },
     {
       "id": "feature-analysis",
