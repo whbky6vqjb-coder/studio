@@ -38,12 +38,13 @@ export default function AdminIpsPage() {
 
   const handleDeleteIp = (ipId: string) => {
     if (!db) return
-    if (confirm(`Voulez-vous vraiment supprimer l'enregistrement pour l'IP ${ipId.replace(/_/g, '.')} ? Cela réinitialisera son quota gratuit.`)) {
+    const ipDisplay = ipId.replace(/_/g, '.')
+    if (window.confirm(`Voulez-vous vraiment supprimer l'enregistrement pour l'IP ${ipDisplay} ? Cela réinitialisera son quota gratuit.`)) {
       const ipRef = doc(db, 'ipUsage', ipId)
       deleteDocumentNonBlocking(ipRef)
       toast({
         title: "IP supprimée",
-        description: "L'enregistrement d'IP a été retiré avec succès."
+        description: `L'enregistrement pour ${ipDisplay} a été retiré.`
       })
     }
   }
