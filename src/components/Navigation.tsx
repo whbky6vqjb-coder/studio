@@ -37,7 +37,7 @@ export function Navigation() {
         <div className="bg-primary text-primary-foreground p-1.5 rounded-lg">
           <Logo size={24} />
         </div>
-        <span className="font-headline font-bold text-xl tracking-tight">repo-lens.ai</span>
+        <span className="font-headline font-bold text-xl tracking-tight">Repo-lens.com</span>
       </div>
 
       <div className="space-y-1 flex-1">

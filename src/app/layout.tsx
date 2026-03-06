@@ -1,11 +1,10 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'repo-lens.ai | Intelligent Codebase Analysis',
+  title: 'Repo-lens.com | Intelligent Codebase Analysis',
   description: 'AI-powered repository analysis for modern technical teams and investors.',
 };
 

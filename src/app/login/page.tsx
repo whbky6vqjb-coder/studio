@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -11,7 +10,7 @@ import {
 } from '@/firebase/non-blocking-login';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Github, Loader2, AlertCircle, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Github, Loader2, ShieldCheck, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/Logo';
@@ -28,10 +27,13 @@ export default function LoginPage() {
 
   useEffect(() => {
     setMounted(true);
-    if (user && !isUserLoading) {
+  }, []);
+
+  useEffect(() => {
+    if (mounted && user && !isUserLoading) {
       router.push('/dashboard');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, mounted]);
 
   const handleError = (error: any, provider: string) => {
     console.error(`Auth error (${provider}):`, error);
@@ -96,7 +98,7 @@ export default function LoginPage() {
           <div className="flex justify-center mb-6">
             <Logo size={64} className="text-primary" />
           </div>
-          <CardTitle className="text-3xl font-headline font-bold tracking-tight">RepoLens AI</CardTitle>
+          <CardTitle className="text-3xl font-headline font-bold tracking-tight">Repo-lens.com</CardTitle>
           <CardDescription>
             Analyse intelligente de code pour experts
           </CardDescription>
@@ -155,11 +157,10 @@ export default function LoginPage() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4 space-y-2 text-[11px]">
-                <p>Si GitHub affiche une erreur 404 :</p>
+                <p>Si vous rencontrez une erreur 404 sur GitHub :</p>
                 <ul className="list-disc pl-4 space-y-1">
-                  <li>Vérifiez que votre <b>ID Client</b> dans Firebase est exact.</li>
-                  <li>Assurez-vous d&apos;utiliser une <b>OAuth App</b> et non une GitHub App.</li>
-                  <li>L&apos;URL de rappel doit être configurée dans GitHub.</li>
+                  <li>Vérifiez l&apos;ID Client dans votre configuration Firebase.</li>
+                  <li>Assurez-vous d&apos;utiliser une <b>OAuth App</b> sur GitHub.</li>
                 </ul>
               </AccordionContent>
             </AccordionItem>

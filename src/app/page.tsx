@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -18,7 +17,7 @@ export default function LandingPage() {
             <div className="bg-primary text-primary-foreground p-1.5 rounded-lg">
               <Logo size={24} />
             </div>
-            <span className="font-headline font-bold text-xl tracking-tight">repo-lens.ai</span>
+            <span className="font-headline font-bold text-xl tracking-tight">Repo-lens.com</span>
           </div>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</Link>
@@ -57,7 +56,7 @@ export default function LandingPage() {
             <div className="relative animate-in fade-in zoom-in duration-1000">
               <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white/50">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens/800/600"} 
+                  src={heroImage?.imageUrl || "https://picsum.photos/seed/code-viz-77/800/600"} 
                   alt="AI Code Analysis" 
                   width={800} 
                   height={600}
@@ -119,7 +118,7 @@ export default function LandingPage() {
 
       <footer className="bg-white border-t py-12">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-muted-foreground text-sm">© 2024 repo-lens.ai. Built for technical investors and developers.</p>
+          <p className="text-muted-foreground text-sm">© 2024 Repo-lens.com. Built for technical investors and developers.</p>
         </div>
       </footer>
     </div>
