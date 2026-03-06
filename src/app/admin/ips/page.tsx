@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, orderBy } from "firebase/firestore"
+import { collection, query, limit } from "firebase/firestore"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
@@ -21,7 +22,8 @@ export default function AdminIpsPage() {
 
   const ipsQuery = useMemoFirebase(() => {
     if (!db || !user) return null
-    return query(collection(db, 'ipUsage'), orderBy('createdAt', 'desc'))
+    // Requête simple sans orderBy pour éviter tout délai d'indexation initial
+    return query(collection(db, 'ipUsage'), limit(100))
   }, [db, user])
 
   const { data: ips, isLoading } = useCollection(ipsQuery)
@@ -89,7 +91,7 @@ export default function AdminIpsPage() {
                         {ipEntry.firstUid}
                       </TableCell>
                       <TableCell className="text-sm">
-                        {new Date(ipEntry.createdAt).toLocaleString('fr-FR')}
+                        {ipEntry.createdAt ? new Date(ipEntry.createdAt).toLocaleString('fr-FR') : "N/A"}
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
@@ -105,6 +107,7 @@ export default function AdminIpsPage() {
             <div className="text-center py-20 border-2 border-dashed rounded-xl space-y-3">
               <Globe className="h-12 w-12 mx-auto text-muted-foreground opacity-20" />
               <p className="text-muted-foreground font-medium">Aucune donnée d&apos;IP trouvée pour le moment.</p>
+              <p className="text-xs text-muted-foreground">L&apos;IP est enregistrée dès qu&apos;un utilisateur accède au Dashboard.</p>
             </div>
           )}
         </CardContent>

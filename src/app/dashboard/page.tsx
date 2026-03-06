@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2, AlertCircle } from "lucide-react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, orderBy, limit } from "firebase/firestore"
+import { collection, query, orderBy, limit, doc, getDoc, setDoc } from "firebase/firestore"
 import { useEffect, useState } from "react"
 
 export default function DashboardPage() {
@@ -26,6 +26,31 @@ export default function DashboardPage() {
       router.push('/login')
     }
   }, [user, isUserLoading, router, mounted])
+
+  // Enregistrement automatique de l'IP pour le suivi
+  useEffect(() => {
+    async function registerIp() {
+      if (!user || !db || !mounted) return
+      try {
+        const res = await fetch('https://api.ipify.org?format=json')
+        const { ip } = await res.json()
+        const sanitizedIp = ip.replace(/\./g, '_')
+        const ipRef = doc(db, 'ipUsage', sanitizedIp)
+        const ipSnap = await getDoc(ipRef)
+        
+        if (!ipSnap.exists()) {
+          await setDoc(ipRef, {
+            ip: sanitizedIp,
+            firstUid: user.uid,
+            createdAt: new Date().toISOString()
+          })
+        }
+      } catch (e) {
+        // Silencieux pour l'utilisateur
+      }
+    }
+    if (user && db && mounted) registerIp()
+  }, [user, db, mounted])
 
   const reposQuery = useMemoFirebase(() => {
     if (!db || !user) return null
