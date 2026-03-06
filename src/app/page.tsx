@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Zap, BarChart3, ArrowRight, ShieldCheck } from "lucide-react"
@@ -30,7 +29,7 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section - Centered without Image */}
+        {/* Hero Section */}
         <section className="py-24 lg:py-40 overflow-hidden bg-gradient-to-b from-white to-background">
           <div className="container mx-auto px-4 text-center max-w-4xl">
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
