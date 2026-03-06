@@ -65,15 +65,6 @@ export default function LandingPage() {
                   data-ai-hint={heroImage?.imageHint || "code architecture"}
                 />
               </div>
-              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-xl border">
-                <div className="flex items-center gap-3">
-                  <ShieldCheck className="text-emerald-500 h-6 w-6" />
-                  <div>
-                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Posture de Sécurité</p>
-                    <p className="text-xl font-bold">94% Sécurisé</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
