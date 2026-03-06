@@ -59,18 +59,16 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="relative animate-in fade-in zoom-in duration-1000">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white p-4 border border-muted/20">
-                <Image 
-                  src={heroImage?.imageUrl || "/hero.png"} 
-                  alt="Analyse de Code Repo-lens.com" 
-                  width={800} 
-                  height={600}
-                  className="object-contain w-full h-auto rounded-lg"
-                  priority
-                  unoptimized={heroImage?.imageUrl?.startsWith('/')}
-                  data-ai-hint={heroImage?.imageHint || "code analysis"}
-                />
-              </div>
+              <Image 
+                src={heroImage?.imageUrl || "/hero.png"} 
+                alt="Analyse de Code Repo-lens.com" 
+                width={800} 
+                height={600}
+                className="object-contain w-full h-auto rounded-lg"
+                priority
+                unoptimized={heroImage?.imageUrl?.startsWith('/')}
+                data-ai-hint={heroImage?.imageHint || "code analysis"}
+              />
             </div>
           </div>
         </section>
