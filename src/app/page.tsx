@@ -1,7 +1,8 @@
+
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ShieldCheck, Zap, BarChart3, ArrowRight, Github } from "lucide-react"
+import { Zap, BarChart3, ArrowRight, Github, ShieldCheck } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { Logo } from "@/components/Logo"
 
@@ -9,7 +10,7 @@ export default function LandingPage() {
   const heroImage = PlaceHolderImages.find(img => img.id === "hero-bg")
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col font-body">
       {/* Header */}
       <header className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -21,7 +22,6 @@ export default function LandingPage() {
           </div>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Fonctionnalités</Link>
-            <Link href="#pricing" className="text-sm font-medium hover:text-primary transition-colors">Tarifs</Link>
             <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Démo</Link>
           </nav>
           <div className="flex items-center gap-4">
@@ -38,31 +38,36 @@ export default function LandingPage() {
         <section className="py-20 lg:py-32 overflow-hidden bg-gradient-to-b from-white to-background">
           <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8 animate-in fade-in slide-in-from-left duration-1000">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/5 border border-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+                <ShieldCheck size={14} /> Audit de Code IA 2.0
+              </div>
               <h1 className="text-5xl lg:text-7xl font-headline font-extrabold tracking-tight leading-tight">
-                Comprenez tout codebase en <span className="text-primary italic">secondes</span>
+                L'audit de code <br/><span className="text-primary italic">réinventé</span>
               </h1>
               <p className="text-xl text-muted-foreground max-w-lg leading-relaxed">
-                Repo-lens.com utilise l'IA avancée pour auditer les repositories pour la performance, la sécurité et la maintenabilité. Obtenez des insights architecturaux professionnels.
+                Repo-lens.com analyse vos dépôts en profondeur pour garantir la sécurité et la qualité de votre architecture logicielle.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="px-8" asChild>
-                  <Link href="/dashboard">Analyser votre premier repo</Link>
+              <div className="flex flex-col sm:row gap-4">
+                <Button size="lg" className="px-8 h-14 text-lg" asChild>
+                  <Link href="/dashboard">Analyser un dépôt</Link>
                 </Button>
-                <Button size="lg" variant="outline" className="px-8 border-primary/20 hover:bg-primary/5">
-                  <Github className="mr-2 h-5 w-5" /> Voir sur GitHub
+                <Button size="lg" variant="outline" className="px-8 h-14 border-primary/20 hover:bg-primary/5" asChild>
+                  <a href="https://github" target="_blank" rel="noopener noreferrer">
+                    <Github className="mr-2 h-5 w-5" /> Open Source
+                  </a>
                 </Button>
               </div>
             </div>
             <div className="relative animate-in fade-in zoom-in duration-1000">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-white/50">
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/code-viz-77/800/600"} 
-                  alt="Analyse de Code IA" 
+                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-audit/800/600"} 
+                  alt="Analyse de Code Repo-lens" 
                   width={800} 
                   height={600}
-                  className="object-cover"
+                  className="object-cover w-full h-auto"
                   priority
-                  data-ai-hint={heroImage?.imageHint || "code architecture"}
+                  data-ai-hint={heroImage?.imageHint || "software audit"}
                 />
               </div>
             </div>
@@ -73,24 +78,24 @@ export default function LandingPage() {
         <section id="features" className="py-24 bg-primary text-primary-foreground">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-3xl mx-auto mb-20">
-              <h2 className="text-3xl lg:text-5xl font-headline font-bold mb-6">Conçu pour les équipes d'ingénierie sophistiquées</h2>
-              <p className="text-lg opacity-80">Nous combinons l'analyse statique avec l'IA générative pour fournir une vue multi-couches de la santé de votre repository.</p>
+              <h2 className="text-3xl lg:text-5xl font-headline font-bold mb-6">Expertise technique instantanée</h2>
+              <p className="text-lg opacity-80">Nous combinons l'analyse statique et l'IA générative pour une vision complète de votre codebase.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
-                  title: "Ingestion Sécurisée",
-                  desc: "Connectez votre GitHub ou uploadez des fichiers ZIP. Traitement dans des environnements isolés pour une confidentialité totale.",
-                  icon: Github
+                  title: "Analyse de Sécurité",
+                  desc: "Détection proactive des vulnérabilités et des mauvaises pratiques de configuration.",
+                  icon: ShieldCheck
                 },
                 {
-                  title: "Chunking Intelligent",
-                  desc: "Notre moteur partitionne intelligemment le code pour maintenir le contexte tout en extrayant les patterns architecturaux.",
+                  title: "Patterns Architecturaux",
+                  desc: "Comprenez la structure réelle de votre application et ses dépendances critiques.",
                   icon: Zap
                 },
                 {
-                  title: "Reporting Complet",
-                  desc: "Résumés exécutifs, métriques de qualité de code et identification des goulots d'étranglement de performance.",
+                  title: "Rapports Actionnables",
+                  desc: "Des recommandations concrètes classées par priorité pour vos équipes.",
                   icon: BarChart3
                 }
               ].map((feat, idx) => (
@@ -109,7 +114,7 @@ export default function LandingPage() {
 
       <footer className="bg-white border-t py-12">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-muted-foreground text-sm">© 2024 Repo-lens.com. Conçu pour les investisseurs techniques et les développeurs.</p>
+          <p className="text-muted-foreground text-sm">© 2024 Repo-lens.com. Analyse intelligente pour développeurs exigeants.</p>
         </div>
       </footer>
     </div>

@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Représentation visuelle d'une architecture de code complexe",
-      "imageUrl": "https://picsum.photos/seed/code-viz-77/1200/600",
-      "imageHint": "code architecture"
+      "description": "Visualisation d'analyse de code source et audit de sécurité",
+      "imageUrl": "https://picsum.photos/seed/repo-lens-audit/1200/800",
+      "imageHint": "software audit"
     },
     {
       "id": "feature-analysis",
