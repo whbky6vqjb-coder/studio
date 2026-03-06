@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Visualisation d'analyse de code source et audit de sécurité",
-      "imageUrl": "https://picsum.photos/seed/code-audit-pro-88/1200/800",
-      "imageHint": "software analysis"
+      "description": "Illustration d'une loupe analysant du code source pour Repo-lens.com",
+      "imageUrl": "https://picsum.photos/seed/repo-lens-magnifier-99/1200/800",
+      "imageHint": "code magnifying"
     },
     {
       "id": "feature-analysis",

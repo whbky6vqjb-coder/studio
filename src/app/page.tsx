@@ -2,7 +2,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Zap, BarChart3, ArrowRight, Github, ShieldCheck } from "lucide-react"
+import { Zap, BarChart3, ArrowRight, ShieldCheck } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { Logo } from "@/components/Logo"
 
@@ -48,7 +48,7 @@ export default function LandingPage() {
                 Repo-lens.com analyse vos dépôts en profondeur pour garantir la sécurité et la qualité de votre architecture logicielle.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" className="px-8 h-14 text-lg" asChild>
+                <Button size="lg" className="px-8 h-14 text-lg shadow-lg" asChild>
                   <Link href="/dashboard">Analyser un dépôt</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="px-8 h-14 border-primary/20 hover:bg-primary/5" asChild>
@@ -59,15 +59,15 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="relative animate-in fade-in zoom-in duration-1000">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-white p-4 border border-muted/20">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/code-audit-pro-88/800/600"} 
-                  alt="Analyse de Code Repo-lens" 
+                  src={heroImage?.imageUrl || "https://picsum.photos/seed/repo-lens-magnifier-99/800/600"} 
+                  alt="Analyse de Code Repo-lens.com" 
                   width={800} 
                   height={600}
-                  className="object-cover w-full h-auto"
+                  className="object-contain w-full h-auto rounded-lg"
                   priority
-                  data-ai-hint={heroImage?.imageHint || "software analysis"}
+                  data-ai-hint={heroImage?.imageHint || "code magnifying"}
                 />
               </div>
             </div>
