@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
@@ -7,12 +6,14 @@ import { collection, query, orderBy } from "firebase/firestore"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, ShieldCheck, Globe } from "lucide-react"
+import { Loader2, ShieldCheck, Globe, Search } from "lucide-react"
+import { Input } from "@/components/ui/input"
 
 export default function AdminIpsPage() {
   const { user, isUserLoading } = useUser()
   const db = useFirestore()
   const [mounted, setMounted] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
 
   useEffect(() => {
     setMounted(true)
@@ -25,6 +26,11 @@ export default function AdminIpsPage() {
 
   const { data: ips, isLoading } = useCollection(ipsQuery)
 
+  const filteredIps = ips?.filter(item => 
+    item.ip.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.firstUid.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
   if (!mounted || isUserLoading) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
@@ -35,15 +41,26 @@ export default function AdminIpsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div>
-        <h1 className="text-3xl font-headline font-bold">Gestion des IP</h1>
-        <p className="text-muted-foreground">Liste des adresses IP ayant utilisé l'offre gratuite.</p>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-headline font-bold">Gestion des IP</h1>
+          <p className="text-muted-foreground">Registre global des adresses IP ayant utilisé l&apos;offre gratuite.</p>
+        </div>
+        <div className="relative w-full md:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder="Rechercher une IP ou un UID..." 
+            className="pl-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
       </div>
 
-      <Card>
+      <Card className="border-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Globe className="h-5 w-5" /> Registre d'utilisation
+            <Globe className="h-5 w-5" /> Utilisateurs Gratuits Enregistrés
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -51,36 +68,43 @@ export default function AdminIpsPage() {
             <div className="flex justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-          ) : ips && ips.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Adresse IP (Sanitizée)</TableHead>
-                  <TableHead>Premier Utilisateur (UID)</TableHead>
-                  <TableHead>Date d'enregistrement</TableHead>
-                  <TableHead>Statut</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ips.map((ipEntry) => (
-                  <TableRow key={ipEntry.id}>
-                    <TableCell className="font-mono text-sm">{ipEntry.ip.replace(/_/g, '.')}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{ipEntry.firstUid}</TableCell>
-                    <TableCell className="text-sm">
-                      {new Date(ipEntry.createdAt).toLocaleString('fr-FR')}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                        <ShieldCheck className="mr-1 h-3 w-3" /> Bloqué (Gratuit)
-                      </Badge>
-                    </TableCell>
+          ) : filteredIps && filteredIps.length > 0 ? (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50">
+                    <TableHead>Adresse IP</TableHead>
+                    <TableHead>Premier Utilisateur (UID)</TableHead>
+                    <TableHead>Date d&apos;enregistrement</TableHead>
+                    <TableHead>Statut du quota</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredIps.map((ipEntry) => (
+                    <TableRow key={ipEntry.id} className="hover:bg-muted/30">
+                      <TableCell className="font-mono text-sm font-semibold">
+                        {ipEntry.ip.replace(/_/g, '.')}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground font-mono">
+                        {ipEntry.firstUid}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {new Date(ipEntry.createdAt).toLocaleString('fr-FR')}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                          <ShieldCheck className="mr-1 h-3 w-3" /> Quota Consommé
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           ) : (
-            <div className="text-center py-12 border-2 border-dashed rounded-xl">
-              <p className="text-muted-foreground">Aucune IP enregistrée pour le moment.</p>
+            <div className="text-center py-20 border-2 border-dashed rounded-xl space-y-3">
+              <Globe className="h-12 w-12 mx-auto text-muted-foreground opacity-20" />
+              <p className="text-muted-foreground font-medium">Aucune donnée d&apos;IP trouvée pour le moment.</p>
             </div>
           )}
         </CardContent>
