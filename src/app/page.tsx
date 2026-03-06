@@ -1,14 +1,10 @@
 
 import Link from "next/link"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Zap, BarChart3, ArrowRight, ShieldCheck } from "lucide-react"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { Logo } from "@/components/Logo"
 
 export default function LandingPage() {
-  const heroImage = PlaceHolderImages.find(img => img.id === "hero-bg")
-
   return (
     <div className="min-h-screen flex flex-col font-body">
       {/* Header */}
@@ -34,20 +30,20 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="py-20 lg:py-32 overflow-hidden bg-gradient-to-b from-white to-background">
-          <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-in fade-in slide-in-from-left duration-1000">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/5 border border-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+        {/* Hero Section - Centered without Image */}
+        <section className="py-24 lg:py-40 overflow-hidden bg-gradient-to-b from-white to-background">
+          <div className="container mx-auto px-4 text-center max-w-4xl">
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/5 border border-primary/10 text-primary text-xs font-bold uppercase tracking-wider mx-auto">
                 <ShieldCheck size={14} /> Audit de Code IA 2.0
               </div>
               <h1 className="text-5xl lg:text-7xl font-headline font-extrabold tracking-tight leading-tight">
                 L'audit de code <br/><span className="text-primary italic">réinventé</span>
               </h1>
-              <p className="text-xl text-muted-foreground max-w-lg leading-relaxed">
+              <p className="text-xl text-muted-foreground mx-auto max-w-2xl leading-relaxed">
                 Repo-lens.com analyse vos dépôts en profondeur pour garantir la sécurité et la qualité de votre architecture logicielle.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                 <Button size="lg" className="px-8 h-14 text-lg shadow-lg" asChild>
                   <Link href="/dashboard">Analyser un dépôt</Link>
                 </Button>
@@ -57,18 +53,6 @@ export default function LandingPage() {
                   </Link>
                 </Button>
               </div>
-            </div>
-            <div className="relative animate-in fade-in zoom-in duration-1000">
-              <Image 
-                src={heroImage?.imageUrl || "/hero.png"} 
-                alt="Analyse de Code Repo-lens.com" 
-                width={800} 
-                height={600}
-                className="object-contain w-full h-auto rounded-lg"
-                priority
-                unoptimized={heroImage?.imageUrl?.startsWith('/')}
-                data-ai-hint={heroImage?.imageHint || "code analysis"}
-              />
             </div>
           </div>
         </section>
