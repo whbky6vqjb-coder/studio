@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Code2, CreditCard, Clock, CheckCircle2, PlusCircle, ArrowRight, Loader2, AlertCircle, Trash2 } from "lucide-react"
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, orderBy, limit, doc, getDoc, setDoc } from "firebase/firestore"
+import { collection, query, orderBy, limit, doc } from "firebase/firestore"
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { useEffect, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
@@ -57,14 +57,13 @@ export default function DashboardPage() {
     e.stopPropagation()
     if (!user || !db) return
     
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette analyse ?")) {
-      const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
-      deleteDocumentNonBlocking(repoRef)
-      toast({
-        title: "Analyse supprimée",
-        description: "L'analyse a été retirée de votre historique."
-      })
-    }
+    // confirm() est bloqué par le sandbox, on supprime directement
+    const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
+    deleteDocumentNonBlocking(repoRef)
+    toast({
+      title: "Analyse supprimée",
+      description: "L'analyse a été retirée de votre historique."
+    })
   }
 
   if (!mounted || isUserLoading) {

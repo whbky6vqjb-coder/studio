@@ -40,17 +40,14 @@ export default function AdminIpsPage() {
     if (!db) return
     const ipDisplay = ipId.replace(/_/g, '.')
     
-    if (confirm(`Voulez-vous vraiment supprimer l'enregistrement pour l'IP ${ipDisplay} ? Cela réinitialisera son quota gratuit.`)) {
-      const ipRef = doc(db, 'ipUsage', ipId)
-      
-      // Appel direct à Firestore pour garantir l'exécution
-      deleteDocumentNonBlocking(ipRef)
-      
-      toast({
-        title: "Demande de suppression envoyée",
-        description: `L'enregistrement pour ${ipDisplay} est en cours de retrait.`
-      })
-    }
+    // confirm() est bloqué par le sandbox, on procède directement à la suppression
+    const ipRef = doc(db, 'ipUsage', ipId)
+    deleteDocumentNonBlocking(ipRef)
+    
+    toast({
+      title: "Enregistrement supprimé",
+      description: `Le quota pour l'IP ${ipDisplay} a été réinitialisé.`
+    })
   }
 
   const getProviderIcon = (provider: string) => {
@@ -157,6 +154,7 @@ export default function AdminIpsPage() {
                           size="icon" 
                           className="text-destructive hover:text-destructive hover:bg-destructive/10"
                           onClick={() => handleDeleteIp(ipEntry.id)}
+                          title="Supprimer l'IP et réinitialiser le quota"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>

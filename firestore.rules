@@ -36,7 +36,7 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       // Autorise l'enregistrement initial
       allow create: if isSignedIn() && request.resource.data.firstUid == request.auth.uid;
-      // Autorise explicitement la suppression (admin access prototype)
+      // Autorise explicitement la suppression pour l'administration
       allow delete: if isSignedIn();
     }
   }
