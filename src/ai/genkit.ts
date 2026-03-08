@@ -1,10 +1,15 @@
-
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/google-genai';
+import { genkit } from 'genkit';
+import { amazonBedrock } from '@genkit-ai/amazon-bedrock';
 
 export const ai = genkit({
   plugins: [
-    googleAI(),
+    amazonBedrock({
+      region: process.env.AWS_REGION || 'us-east-1',
+      credentials: {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+      },
+    }),
   ],
-  model: 'googleai/gemini-2.0-flash',
+  model: 'amazon-bedrock/anthropic.claude-v4.6-opus',
 });

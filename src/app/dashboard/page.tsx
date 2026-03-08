@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link"
@@ -57,7 +58,6 @@ export default function DashboardPage() {
     e.stopPropagation()
     if (!user || !db) return
     
-    // confirm() est bloqué par le sandbox, on supprime directement
     const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
     deleteDocumentNonBlocking(repoRef)
     toast({
