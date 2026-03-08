@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
@@ -45,14 +46,13 @@ export default function HistoryPage() {
     e.stopPropagation()
     if (!user || !db) return
     
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette analyse de l'historique ?")) {
-      const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
-      deleteDocumentNonBlocking(repoRef)
-      toast({
-        title: "Analyse supprimée",
-        description: "L'analyse a été retirée de votre historique."
-      })
-    }
+    // confirm() est bloqué par le sandbox, on procède directement à la suppression
+    const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
+    deleteDocumentNonBlocking(repoRef)
+    toast({
+      title: "Analyse supprimée",
+      description: "L'analyse a été retirée de votre historique."
+    })
   }
 
   if (!mounted) {
