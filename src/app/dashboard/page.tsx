@@ -58,6 +58,7 @@ export default function DashboardPage() {
     e.stopPropagation()
     if (!user || !db) return
     
+    // Suppression directe sans confirm() car bloqué par la sandbox
     const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
     deleteDocumentNonBlocking(repoRef)
     toast({

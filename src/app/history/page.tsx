@@ -46,7 +46,7 @@ export default function HistoryPage() {
     e.stopPropagation()
     if (!user || !db) return
     
-    // confirm() est bloqué par le sandbox, on procède directement à la suppression
+    // Suppression directe sans confirm() car bloqué par la sandbox
     const repoRef = doc(db, 'users', user.uid, 'repositories', repoId)
     deleteDocumentNonBlocking(repoRef)
     toast({
