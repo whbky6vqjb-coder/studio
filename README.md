@@ -1,3 +1,4 @@
+
 # Repo-lens.com - Guide de Déploiement VPS
 
 Ce guide explique comment auto-héberger l'application sur votre propre serveur (VPS).
@@ -6,16 +7,14 @@ Ce guide explique comment auto-héberger l'application sur votre propre serveur 
 - Node.js 18 ou supérieur
 - NPM ou Yarn
 - Un compte Firebase (pour Firestore et Auth)
-- Un compte AWS (pour Claude 4.6 Opus via Bedrock)
+- Une clé d'API Google AI (pour Gemini 2.0 Flash via Genkit)
 
 ## 2. Configuration de l'environnement
 Créez un fichier `.env` à la racine de votre projet sur le VPS :
 
 ```env
-# AWS Bedrock
-AWS_REGION=votre-region
-AWS_ACCESS_KEY_ID=votre-access-key
-AWS_SECRET_ACCESS_KEY=votre-secret-key
+# Google AI
+GOOGLE_GENAI_API_KEY=votre-cle-api
 
 # Firebase (Copiez les valeurs depuis votre console Firebase)
 NEXT_PUBLIC_FIREBASE_API_KEY=...
@@ -66,4 +65,4 @@ server {
 ## Architecture
 - **Frontend/Backend** : Hébergé sur votre VPS via Next.js.
 - **Base de données/Auth** : Restent gérés par Firebase (Cloud).
-- **IA** : Appels API vers AWS Bedrock pour Claude 4.6 Opus.
+- **IA** : Appels API via Genkit vers Gemini 2.0 Flash.
