@@ -1,20 +1,18 @@
+# Repo-lens.com - Guide de Déploiement VPS (Mars 2026)
 
-# Repo-lens.com - Guide de Déploiement VPS
-
-Ce guide explique comment auto-héberger l'application sur votre propre serveur (VPS) en mars 2026.
+Ce guide explique comment auto-héberger l'application sur votre propre serveur (VPS).
 
 ## 1. Prérequis
-- Node.js 18 ou supérieur
-- NPM ou Yarn
-- Un compte Firebase (pour Firestore et Auth)
+- Node.js 22+ (Standard 2026)
+- Un compte Firebase (Firestore & Auth)
 - Une clé d'API Google AI (pour Gemini 2.0 Flash via Genkit)
 
 ## 2. Configuration de l'environnement
 Créez un fichier `.env` à la racine de votre projet sur le VPS :
 
 ```env
-# Google AI API Key (Gemini 2.0 Flash)
-GOOGLE_GENAI_API_KEY=votre_cle_api
+# Google AI API Key
+GOOGLE_GENAI_API_KEY=votre_cle_api_gemini
 
 # Firebase (Copiez les valeurs depuis votre console Firebase)
 NEXT_PUBLIC_FIREBASE_API_KEY=...
@@ -25,25 +23,20 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
 NEXT_PUBLIC_FIREBASE_APP_ID=...
 ```
 
-## 3. Installation et Build
+## 3. Installation et Lancement
 ```bash
 # Installer les dépendances
 npm install
 
-# Générer le build de production
+# Build de production
 npm run build
-```
 
-## 4. Lancement avec PM2
-```bash
-# Installer PM2 globalement si besoin
+# Lancement avec PM2
 npm install -g pm2
-
-# Lancer l'application
 pm2 start npm --name "repo-lens" -- start
 ```
 
-## 5. Architecture
-- **IA** : Appels API via Genkit vers Gemini 2.0 Flash (standard 2026).
-- **Frontend/Backend** : Next.js 15+ hébergé sur votre infrastructure.
-- **Base de données/Auth** : Gérés par Firebase.
+## 4. Architecture
+- **IA** : Gemini 2.0 Flash via Genkit.
+- **Backend/Frontend** : Next.js 15+ hébergé sur votre VPS.
+- **Base de données** : Firestore (Firebase).

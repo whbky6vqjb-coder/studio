@@ -1,4 +1,3 @@
-
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
 
@@ -6,5 +5,5 @@ export const ai = genkit({
   plugins: [
     googleAI()
   ],
-  model: 'googleai/gemini-2.0-flash', // Modèle standard ultra-performant en 2026
+  model: 'googleai/gemini-2.0-flash', // Modèle de référence en mars 2026
 });
